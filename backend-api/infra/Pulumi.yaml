@@ -1,0 +1,6 @@
+name: backend  
+description: Backend Server for CPR
+runtime:
+  name: python
+  options:
+    virtualenv: venv

@@ -1,0 +1,4 @@
+config:
+  aws:region: us-west-2
+  backend:validation_account_id:
+    secure: AAABAEdtTsdZnEzl3Gah19/KfDrbmbHWGaYMjl2XJq1nqOJfOhF7xcPd8BU=
