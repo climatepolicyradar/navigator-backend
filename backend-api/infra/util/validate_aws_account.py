@@ -1,8 +1,11 @@
+"""Protection against using wrong AWS account to deploy."""
+
 import pulumi
 import pulumi_aws as aws
 
 
 def validate_aws_account() -> None:
+    """Enforce AWS account."""
     config = pulumi.Config()
 
     expected_account_id = config.require("validation_account_id")

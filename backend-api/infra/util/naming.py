@@ -1,7 +1,9 @@
+"""Utility functions for naming things."""
 import pulumi
 
 
 def tag_name():
+    """Create the default tag name to be used for any resource."""
     target_environment = pulumi.get_stack()
     project = pulumi.get_project()
 
