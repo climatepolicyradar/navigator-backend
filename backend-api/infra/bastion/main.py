@@ -27,12 +27,13 @@ START_SSH_POLICY = json.dumps(
 def build_bastion(
     sg_bastion: aws.ec2.SecurityGroup,
     subnet_id: Optional[pulumi.Input[str]],
+    public_key: str,
 ):
 
     return create_bastion_instance(
         get_instance_profile_for_bastion(),
         get_bastion_ami(),
-        get_key_pair(),
+        get_key_pair(public_key),
         sg_bastion,
         subnet_id,
     )
@@ -51,11 +52,11 @@ def get_bastion_ami() -> aws.ec2.AwaitableGetAmiResult:
     )
 
 
-def get_key_pair() -> aws.ec2.KeyPair:
+def get_key_pair(public_key: str) -> aws.ec2.KeyPair:
     return aws.ec2.KeyPair(
         "bastion-ssh-key",
         key_name=f"bastion-{pulumi.get_stack()}-ssh-key",
-        public_key=CONFIG.require("bastion_pub_key"),
+        public_key=public_key,
         tags=default_tag,
     )
 

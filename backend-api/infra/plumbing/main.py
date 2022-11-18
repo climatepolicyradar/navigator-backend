@@ -6,6 +6,37 @@ from util.naming import default_tag
 def create_bastion_security_group(
     default_vpc: aws.ec2.DefaultVpc,
 ) -> aws.ec2.SecurityGroup:
+
+    # Security groups control traffic flow between applications running inside our VPC
+    return aws.ec2.SecurityGroup(
+        "bastion-security-group",
+        description="Enable SSH access",
+        vpc_id=default_vpc.id,
+        ingress=[
+            aws.ec2.SecurityGroupIngressArgs(
+                protocol="tcp",
+                from_port=22,
+                to_port=22,
+                cidr_blocks=["0.0.0.0/0"],
+            )
+        ],
+        egress=[
+            aws.ec2.SecurityGroupEgressArgs(
+                protocol="-1",  # -1 means ALL protocols
+                from_port=0,
+                to_port=0,
+                cidr_blocks=["0.0.0.0/0"],
+            )
+        ],
+        tags=default_tag,
+    )
+
+
+def create_apps_security_group(
+    default_vpc: aws.ec2.DefaultVpc,
+) -> aws.ec2.SecurityGroup:
+
+    # Security groups control traffic flow between applications running inside our VPC
     return aws.ec2.SecurityGroup(
         "navigator-security-group",
         description="Enable HTTP access",
@@ -24,7 +55,7 @@ def create_bastion_security_group(
 
 def create_rds_security_group(
     default_vpc: aws.ec2.DefaultVpc, security_groups: list[pulumi.Output[str]]
-):
+) -> aws.ec2.SecurityGroup:
     return aws.ec2.SecurityGroup(
         "vpc-to-rds",
         description="VPC to communicate with postgres RDS instance",
