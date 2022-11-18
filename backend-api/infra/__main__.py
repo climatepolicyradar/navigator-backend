@@ -4,6 +4,7 @@ import pulumi_aws as aws
 from pulumi_aws.rds.get_instance import AwaitableGetInstanceResult
 from pulumi_aws.rds.get_instance import get_instance as get_rds_instance
 from bastion import build_bastion
+from env import BACKEND_ENV
 from plumbing import (
     create_rds_security_group,
     create_bastion_security_group,
@@ -25,8 +26,6 @@ default_tag = {
 validate_aws_account()
 RUNTIME = "python3.9"
 CONFIG = pulumi.Config()
-BACKEND_ENV = {
-}
 
 IRELAND_RESOURCE = pulumi.ResourceOptions(
     provider=aws.Provider("eu-west-1", region="eu-west-1")
@@ -63,19 +62,18 @@ bastion = build_bastion(
     CONFIG.require("bastion_pub_key"),
 )
 
+backend = aws.apprunner.Service(
+    resource_name=f"apprunner-{TAG}",
+    service_name=f"testapp-{TAG}",
+    opts=IRELAND_RESOURCE,
+    instance_configuration=BIG_INSTANCE,
+    source_configuration=create_apprunner_config(
+        account_id=aws.get_caller_identity().account_id,
+        image_identifier=CONFIG.require("image_identifier"),
+        env=BACKEND_ENV,
+    ),
+    tags=default_tag,
+)
 
-# backend = aws.apprunner.Service(
-#     resource_name=f"apprunner-{TAG}",
-#     service_name=f"testapp-{TAG}",
-#     opts=IRELAND_RESOURCE,
-#     instance_configuration=BIG_INSTANCE,
-#     source_configuration=create_apprunner_config(
-#         account_id=aws.get_caller_identity().account_id,
-#         image_identifier=CONFIG.require("image_identifier"),
-#         env=BACKEND_ENV,
-#     ),
-#     tags=default_tag,
-# )
-
-# pulumi.export("backend service name", backend.service_name)
-# pulumi.export("backend arn", backend.arn)
+pulumi.export("backend service name", backend.service_name)
+pulumi.export("backend arn", backend.arn)
