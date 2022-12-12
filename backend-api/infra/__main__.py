@@ -50,14 +50,16 @@ sg_rds = create_rds_security_group(default_vpc, [sg_bastion.id])
 
 # Now add the rds instance to the security group
 # TODO: Put this in config
-database: AwaitableGetInstanceResult = get_rds_instance(db_instance_identifier="testapp-rds-instance")
+database: AwaitableGetInstanceResult = get_rds_instance(
+    db_instance_identifier="testapp-rds-instance"
+)
 # FIXME: I think we have to manually do this action above - as the RDS instance is not managed by pulumi
 # I've tried to do this to no avail - this works doing it manually on the RDS instance
 
 # Plonk the bastion in the first availability zone
 subnets = create_subnets()
 bastion = build_bastion(
-    sg_bastion, 
+    sg_bastion,
     subnets[0].id,
     CONFIG.require("bastion_pub_key"),
 )
