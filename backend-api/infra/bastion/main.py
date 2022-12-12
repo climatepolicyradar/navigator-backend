@@ -1,14 +1,14 @@
 import json
 import pathlib
-from typing import Optional
+
 import pulumi
 import pulumi_aws as aws
-from util.naming import AMAZON_OwNER_ID, default_tag
+
+from util.naming import AMAZON_OWNER_ID, NAME_PREFIX, default_tags
 
 
 CONFIG = pulumi.Config()
-
-START_SSH_POLICY = json.dumps(
+_START_SSH_POLICY = json.dumps(
     {
         "Version": "2012-10-17",
         "Statement": [
@@ -24,22 +24,7 @@ START_SSH_POLICY = json.dumps(
 )
 
 
-def build_bastion(
-    sg_bastion: aws.ec2.SecurityGroup,
-    subnet_id: Optional[pulumi.Input[str]],
-    public_key: str,
-):
-
-    return create_bastion_instance(
-        get_instance_profile_for_bastion(),
-        get_bastion_ami(),
-        get_key_pair(public_key),
-        sg_bastion,
-        subnet_id,
-    )
-
-
-def get_bastion_ami() -> aws.ec2.AwaitableGetAmiResult:
+def _get_bastion_ami() -> aws.ec2.AwaitableGetAmiResult:
     return aws.ec2.get_ami(
         filters=[
             aws.ec2.GetAmiFilterArgs(
@@ -47,23 +32,14 @@ def get_bastion_ami() -> aws.ec2.AwaitableGetAmiResult:
                 values=["amzn2-ami-hvm-*"],
             ),
         ],
-        owners=[AMAZON_OwNER_ID],  # This owner ID is Amazon
+        owners=[AMAZON_OWNER_ID],  # This owner ID is Amazon
         most_recent=True,
     )
 
 
-def get_key_pair(public_key: str) -> aws.ec2.KeyPair:
-    return aws.ec2.KeyPair(
-        "bastion-ssh-key",
-        key_name=f"bastion-{pulumi.get_stack()}-ssh-key",
-        public_key=public_key,
-        tags=default_tag,
-    )
-
-
-def get_instance_profile_for_bastion() -> aws.iam.InstanceProfile:
+def _get_instance_profile_for_bastion() -> aws.iam.InstanceProfile:
     instance_profile_role = aws.iam.Role(
-        "bastion-role",
+        f"{NAME_PREFIX}-bastion-role",
         assume_role_policy=json.dumps(
             {
                 "Version": "2012-10-17",
@@ -79,12 +55,12 @@ def get_instance_profile_for_bastion() -> aws.iam.InstanceProfile:
                 ],
             }
         ),
-        tags=default_tag,
+        tags=default_tags,
     )
 
     policy = aws.iam.Policy(
         "allow-ssh-over-ssm",
-        policy=START_SSH_POLICY,
+        policy=_START_SSH_POLICY,
     )
 
     # policy attachments for bastion role
@@ -102,35 +78,43 @@ def get_instance_profile_for_bastion() -> aws.iam.InstanceProfile:
     return aws.iam.InstanceProfile(
         "bastion-instance-profile",
         role=instance_profile_role.name,
-        tags=default_tag,
+        tags=default_tags,
     )
 
 
-def create_bastion_instance(
-    bastion_profile: aws.iam.InstanceProfile,
-    bastion_ami: aws.ec2.AwaitableGetAmiResult,
-    keypair: aws.ec2.KeyPair,
-    security_group_bastion: aws.ec2.SecurityGroup,
-    subnet_id: Optional[pulumi.Input[str]],
-):
+def create_bastion() -> aws.ec2.Instance:
+    bastion_ami = _get_bastion_ami()
+    bastion_profile = _get_instance_profile_for_bastion()
+    sg_bastion_id = CONFIG.require("vpc_security_group_bastion")
+    subnet_id = CONFIG.require("vpc_public_subnet_1_id")
 
     bastion_extra = pathlib.Path(__file__) / ".." / "bastion_extra.sh"
     with open(bastion_extra.resolve()) as f:
         user_data = f.read()
+        rds_username = CONFIG.require("rds_username")
+        rds_password = CONFIG.require("rds_password")
+        rds_address = CONFIG.require("rds_address")
+        rds_url = f"postgresql://{rds_username}:{rds_password}@{rds_address}:5432/navigator",
+        user_data += "echo \"# DO NOT EDIT: WILL BE DESTROYED ON REDEPLOY\" >> /etc/BASTION-ENV\n"
+        user_data += "echo \"#\" >> /etc/BASTION-ENV\n"
+        user_data += "echo \"# Useful Env Vars:\" >> /etc/BASTION-ENV\n"
+        user_data += f"echo \"export RDS_LOCATION={rds_url}\" >> /etc/BASTION-ENV\n"
 
+    bastion_instance_name = f"{NAME_PREFIX}-bastion-server"
+    tags = dict(default_tags)
+    tags["Name"] = bastion_instance_name
     instance = aws.ec2.Instance(
-        "bastion-server",
+        bastion_instance_name,
         ami=bastion_ami.id,
         associate_public_ip_address=True,
         instance_type=aws.ec2.InstanceType.T2_NANO,
-        key_name=keypair.key_name,
-        vpc_security_group_ids=[security_group_bastion.id],
+        vpc_security_group_ids=[sg_bastion_id],
         subnet_id=subnet_id,
         user_data=user_data,
-        tags=default_tag,
+        user_data_replace_on_change=True,  # recreate bastion when setup script changes
+        tags=tags,
         iam_instance_profile=bastion_profile.name,
     )
 
-    pulumi.export("bastion.public_dns", instance.public_dns)
-    pulumi.export("bastion.public_ip", instance.public_ip)
     pulumi.export("bastion.id", instance.id)
+    return instance

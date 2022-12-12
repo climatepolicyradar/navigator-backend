@@ -10,13 +10,13 @@ def tag_name():
     return f"{target_environment}-{project}"
 
 
-TAG = tag_name()
-AMAZON_OwNER_ID = "137112412989"
+NAME_PREFIX = tag_name()
+AMAZON_OWNER_ID = "137112412989"
 
 
-default_tag = {
+default_tags = {
     "CPR-Created-By": "pulumi",
     "CPR-Pulumi-Stack-Name": pulumi.get_stack(),
     "CPR-Pulumi-Project-Name": pulumi.get_project(),
-    "CPR-Tag": TAG,
+    "CPR-Tag": NAME_PREFIX,
 }

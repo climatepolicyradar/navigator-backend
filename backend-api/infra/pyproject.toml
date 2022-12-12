@@ -1,16 +1,16 @@
 [tool.poetry]
 name = "backend"
 version = "0.1.0"
-description = "Pulumi infra definition of the backend"
+description = "Pulumi infra definition for bastion PoC"
 authors = ["CPR tech <tech@climatepolicyradar.org>"]
-repository = "https://github.com/climatepolicyradar/navigator-data-pipeline"
+repository = "https://github.com/climatepolicyradar/navigator-infra"
 license = "BSD-3-Clause"
 
 [tool.poetry.dependencies]
 python = "^3.9"
 pulumi = "^3.5.1"
 pulumi-aws = "^5.0.0"
-boto3 = "^1.24.64"
+boto3 = "^1.26"
 
 [tool.poetry.dev-dependencies]
 black = "^22.1.0"
