@@ -13,9 +13,9 @@ config:
     secure: AAABAC+wjVrpg7yGyqexg+GNq8k/GZQ9vWj6UE5oyPIe2m5X4gj607Omay6QsHchJLjfWlUtVJvx5f/sw7xqgtRE
   backend:enable_api_docs: "False"
   backend:opensearch_password:
-    secure: AAABAII/xlUD1Aj7jIcYlZhR1dv/7PMM4OCj8itueKoD1gyGqjOso6xG6u79V87mkp+fpw==
+    secure: AAABAKjWwxRjpFVZhRuiRqf+jyTjR6/2nvy/jw5u6UbYIkvXiLGmCiNoCXf/W3ukCpwr2coZuqQ=
   backend:opensearch_url:
-    secure: AAABAH911s3yKXwJD3tlNPvIsGDJCwySEf70EPYYsfMO5u8MHtfe92+xWZWx2/7rTRHb7DannicUv17mxx63jjjg3kAtljrNWifb72tB7AUNQ4IDo8GtrC5ZUBAhg12iRBT/2Dbab7LFpFJ54u7hMdDcwQ==
+    secure: AAABAOkSklTrr80G9xlcZVd3rqHCW6Y0qQmZXosZBGvkjeXUaRzYmGbj5gDK1GYLfKILVBH78dOIaYCTcjcqxhHgBa77pIy3sLosH9MqEZfleLgpyE554Qen5JM6Jlo3J8kgpkJzHkRNe+aRqRhEDp9SKycrAMX7T6KKHcYw
   backend:opensearch_user:
     secure: AAABAG8c49DAuZVEC8MsbQrisRPQWj/r7Qi/W4UEOhUM6fBwdzwgBWzTgQ==
   backend:pipeline_s3_bucket:
