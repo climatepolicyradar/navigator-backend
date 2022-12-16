@@ -17,7 +17,7 @@ config:
   backend:opensearch_password:
     secure: AAABAMH5FCXD4WQLvAkp9dKiQd6tbi+M7wtYG69gTXGsY2lq7mZpgosz2QlPBQBXOyXvjCglfqGM/O0=
   backend:opensearch_url:
-    secure: AAABAHfZWVA/1OAjXLx5kwncgNLpQwuIO2LNcSwscPgA3hWsGudkmTzPMQ==
+    secure: AAABAMX3G7fw9QgcUbosK4q2SD7tN2JFLIgqw2AsVtLnn4J7jPg+ifyQ7ruCrWk6jOpMfxxNpsDX04LMb3mTPUTNSzyQj+Zp1hDLmxYHdkPMXDC1QEICkl5XMUn71nnIhcNAAx4+cvUqC7etdBAg0gsFzTGb9C/+Ln0=
   backend:opensearch_user:
     secure: AAABAPsM/LRj8GdIyS0QUiH3wnNXhh4BHnGefE9p1fCPJScWEaxo2w==
   backend:pipeline_s3_bucket:
