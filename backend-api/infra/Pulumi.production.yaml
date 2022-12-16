@@ -8,7 +8,7 @@ config:
   backend:apprunner_backend_max_instance_count: "3"
   backend:apprunner_backend_min_instance_count: "1"
   backend:backend_image_identifier:
-    secure: AAABACHZhTFnsB73IbuvdUSHkbvb/zVmRvsa+HGwvE1tlGTlBBBKSeJFcs6rYsvXqDZwcKLRjJpHQiu3QsoZ/YaQCa7iNMzzTTdVdLEbJn0YzCMNYjuRYvxB9qzoxl25HaGQ4k4=
+    secure: AAABAFln1J0o5OhuDWMUevT7ukEotvwHvtM7TSw/2XMI66ZJPH/CNvaplO/T38ovYQDWmmBRhl4xC9YmmhorM3/zwaOZpJyy4dwSg3A6WR3r83BcWN+1P5fmxyfcGiF6zyYD3xE=
   backend:backend_secret_key:
     secure: AAABALXiRqB+42P7qzNHrQZ4S04/6RThMle+P0QFsPxeSHW4e6juH4x7Gd6zVrcgLLQsp42iI9iiaOsxtS/GqBQbajs=
   backend:cdn_domain:
