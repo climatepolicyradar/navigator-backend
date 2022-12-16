@@ -1,0 +1,65 @@
+config:
+  aws:region: eu-west-1
+  backend:api_domain:
+    secure: AAABAH+jCOwTUdGondSq5cbvNTz4jP2z2y7wqbMW4ny3CtRw1o/LO3RYwMXtMXQitUiz0t+3AhIRLYiHh6A=
+  backend:app_domain:
+    secure: AAABALyyU7eKxoZ0KYKfESCFxpMKkj05yept1205WFXRZrcfOzteWMVDdOlt5UJB9GOqu4cwiBorh+P2hwI=
+  backend:apprunner_backend_max_concurrency: "10"
+  backend:apprunner_backend_max_instance_count: "3"
+  backend:apprunner_backend_min_instance_count: "1"
+  backend:backend_image_identifier:
+    secure: AAABAAH5F/impX2KFGynCykR5/TGujv4Xlfps4hs+5O8Qsxt4tbbf8L+HFLBeRI8RoM6Y3xzgmPR4pjXRSdZYrCMpJ0sURi+nJjgwJWbkojtSjErtNyqbmoBbZL9t21P2VLgzf8=
+  backend:backend_secret_key:
+    secure: AAABAKOo/DxmoUIaoUSjiT0vCo1dUgw6Y5A2UbLI450bK2wdvYcyfoKzlJfwatjZhKhNXBC2CKVXOo8f2O1xzT1HkUo=
+  backend:cdn_domain:
+    secure: AAABAF16aYpom8Na+k0DhFXd1zqeyt2X8s1zbWr2/Zk99WWNR9xsgIaH1DD8N/DQhQMlnjIII7/iMsfKwH0=
+  backend:enable_api_docs: "False"
+  backend:opensearch_password:
+    secure: AAABAAlIo5lHkmL3yHxJg1k/XX2dl2JI/ML7jrnTQKAQc2Tqlfw0aqa2nA==
+  backend:opensearch_url:
+    secure: AAABAO6REdQXrM1cwH1imJ4v9H3sCiManDJIip/saSlrp69SEWEHI+tp8g==
+  backend:opensearch_user:
+    secure: AAABANqYR5tpKfkbvRKb+HvfqK3z3pZDz1MsixUqp1ISR5v8VMhx
+  backend:pipeline_s3_bucket:
+    secure: AAABADdmicEjMQcf5oeEBxXUeKxZG+r1q7ZUaGiUKbUqJwHZnSmz2fFNFKC32PPQn8WNjXw0LnDAnzw=
+  backend:rds_address:
+    secure: AAABAMnVCMffMQdiVVb74aIFE9FY4XPVc/W3u3Vg8s7SZ7Qp1EsLh2gFfw==
+  backend:rds_password:
+    secure: AAABAM46/YdxZeELdVqOIAqbffsu0rDxibTpgWTVLA6aPrCvryKUCTzMmQ==
+  backend:rds_username:
+    secure: AAABAJ408h7d+0FcPcvVIeJoTbItDe8v20AloT1fxZabK3UWaE4ug63SVMBCpTw=
+  backend:sendgrid_api_key:
+    secure: AAABAAYtRXlVTehLBSZ3ycAaKQgm4tJ0cPQMP9S89n9tS77fYGStINHxasCjNyrgts0EomMnP6ZUq6zZGVfs9Fr3lrf6avtHUH4DwQa+FuJrq4jEs+eEJ1EJfzUgJxu5m4ONSCQ=
+  backend:sendgrid_enabled: "False"
+  backend:sendgrid_from_email:
+    secure: AAABAH863JmknJgRE1wVVnxHxWp+tWXpvYQEpOSY88C6VsfmWjYuJpV9n+5h9WErFdQDVZtvHvrOKsdzhYk=
+  backend:slack_webhook_url:
+    secure: AAABAPIr0+BFbVv35+VyJHvpmShnBMQiJGYH4sNGvqQ8j2P/cooqcJWUFAGSGsbHOJPMt6E5g1VibWlfpvkZIe8VMmWkRU1FhPaIYGwg3tFyHCEk5hyMHAleXlYcgolZtWV/DwBDna/B7zwLm3aGeV0=
+  backend:superuser_email:
+    secure: AAABAB967BHOT6Pa3c8ZOXb8U1DKBouciYcoGUrfsMrMl8QRFTQywBeCe+5eLfuMZLgTLZ/dMeO7g7c=
+  backend:superuser_password:
+    secure: AAABAFUUkjCkjW8mh90b8hg+paHxn21zo8ADh0XsESWdj3utLE3di/yCCg==
+  backend:validation_account_id:
+    secure: AAABAMFVwP/dEOTNsDAotK17E3zKVZ6g9IVydZPYHw59M/R49mxHgoHPCV0=
+  backend:vpc_id:
+    secure: AAABABj8WR+Y5W02p8T/daL1Q50jr0Qo8rxr0d29hoV13dKailaKr1/FNA==
+  backend:vpc_private_subnet_1_id:
+    secure: AAABALKwgFy0mapMqGedEHiOsaRRMLSDaS0ZpG15VQJOVH+0T0/98UA8FA==
+  backend:vpc_private_subnet_2_id:
+    secure: AAABACN+Ozs6rckjxmJLWe8+r6nDotIWuAX2XY7krvmuQlT+aid/stEeBg==
+  backend:vpc_private_subnet_3_id:
+    secure: AAABAM68a9XKvqbWsoezERbxhM4Ff+sjqXJ7QPfj/BmsCmUIyJeGOBzbzQ==
+  backend:vpc_public_subnet_1_id:
+    secure: AAABAGVrZSh1O4l7TDWC1ixBfwvHNM6hivOTLK+ya8pQyrTH+zZeA7iJ2Q==
+  backend:vpc_public_subnet_2_id:
+    secure: AAABAC5YnQswpTTV9STwCooxo2liy0Ag+kN7QoqaKkhLqw8WiO0zEbE2ww==
+  backend:vpc_public_subnet_3_id:
+    secure: AAABANRutepYp72wH1kvQh+2cevbqaiMSB1pDLmNOG71FeQsftruiQM+0g==
+  backend:vpc_security_group_backend:
+    secure: AAABAIKDx18PwA0mDSGgDebV/BVsXtMLG/dh8AIWInABblW6CUtdTtaNAA==
+  backend:vpc_security_group_bastion:
+    secure: AAABAGu8iE7fD6d6bXyR/yBh7CpM0t0dDwEdup+Mo7qDlBgMHzhPif8ddw==
+  backend:vpc_security_group_opensearch:
+    secure: AAABACd2ITbL8/8LpT+Vao/gKr9K8Z/MCT+q2rQcIJCPEH9lNNOkZNoDVg==
+  backend:vpc_security_group_rds:
+    secure: AAABAD1YPsPQ4d55Sz0T2dGBHxeh9np6kJP4gAqi1vn/jp3mbpQin2DxFQ==

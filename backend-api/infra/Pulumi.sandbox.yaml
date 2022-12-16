@@ -1,5 +1,7 @@
 config:
   aws:region: eu-west-1
+  backend:api_domain:
+    secure: AAABAObIBBCaLXSqV4VHCoNtYTT1YYHFL533vU+K6WAyT4w6M7ixBkshSU7OmR0X/CdwLPuaGM5vHXY+PousnoAp
   backend:app_domain:
     secure: AAABACLrSSNE0x+h6V0HoYWk1G+iCMrl8zXrjM81bn2s0ZS+Y7h29XwJ+PL0VFZVkq2xMq6CrrJ61fMpf2Yiyvx1
   backend:apprunner_backend_max_concurrency: "10"
@@ -24,8 +26,6 @@ config:
     secure: AAABAFesbv79s0/+do4wGUdLA74h6VWzuRqcBcDv1qalc/OyWOdk0kFg3S9ARFLBljo6v7xtE+YHokhy+UB2PQ/3uU8iFd6g7w+ju+5LlByLDk3A+UZ8Jos94bC6hN68/mk=
   backend:rds_password:
     secure: AAABAEDbiCuhYGjQV4WUn0BJwRNz7PACcTFInxnwVM2mq2NbGCW8doK+TtZ8u1PS0/SXijFN6A7VwPNV
-  backend:rds_security_group_id:
-    secure: AAABAOK/MBye1bZSxAtb59GhxR6gNC584Ed2DoT6I/zF+8eVVcdvs/tM0zptCIh198clNQ==
   backend:rds_username:
     secure: AAABADf8riZQy0t2rmQl9OUg3iBpxRHlrtNzNkLUVxtCtRfbBgx77DhyESUSoHc=
   backend:sendgrid_api_key:
