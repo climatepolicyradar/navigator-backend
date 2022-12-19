@@ -21,27 +21,29 @@ def _create_backend_environment() -> dict[str, str]:
     rds_username = CONFIG.require("rds_username")
     rds_password = CONFIG.require("rds_password")
     rds_address = CONFIG.require("rds_address")
+    app_domain = CONFIG.require("app_domain")
     environment: dict[str, str] = {
-        "DATABASE_URL" : f"postgresql://{rds_username}:{rds_password}@{rds_address}:5432/navigator",
-        "ENABLE_API_DOCS" : CONFIG.require("enable_api_docs"),
-        "OPENSEARCH_USER" : CONFIG.require("opensearch_user"),
-        "OPENSEARCH_PASSWORD" : CONFIG.require("opensearch_password"),
-        "OPENSEARCH_URL" : CONFIG.require("opensearch_url"),
-        "OPENSEARCH_INDEX_PREFIX" : "navigator",
-        "OPENSEARCH_REQUEST_TIMEOUT" : "30",
-        "OPENSEARCH_USE_SSL" : "True",
-        "OPENSEARCH_VERIFY_CERTS" : "True",
-        "OPENSEARCH_SSL_WARNINGS" : "True",
-        "OPENSEARCH_INDEX_EMBEDDING_DIM" : "768",
-        "SUPERUSER_EMAIL" : CONFIG.require("superuser_email"),
-        "SUPERUSER_PASSWORD" : CONFIG.require("superuser_password"),
-        "SECRET_KEY" : CONFIG.require("backend_secret_key"),
-        "PASSWORD_RESET_TOKEN_EXPIRY_MINUTES" : "30",
-        "SENDGRID_ENABLED" : CONFIG.require("sendgrid_enabled"),
-        "SENDGRID_API_KEY" : CONFIG.require("sendgrid_api_key"),
-        "SENDGRID_FROM_EMAIL" : CONFIG.require("sendgrid_from_email"),
-        "CDN_DOMAIN" : CONFIG.require("cdn_domain"),
-        "PIPELINE_BUCKET" : CONFIG.require("pipeline_s3_bucket"),
+        "DATABASE_URL": f"postgresql://{rds_username}:{rds_password}@{rds_address}:5432/navigator",
+        "ENABLE_API_DOCS": CONFIG.require("enable_api_docs"),
+        "OPENSEARCH_USER": CONFIG.require("opensearch_user"),
+        "OPENSEARCH_PASSWORD": CONFIG.require("opensearch_password"),
+        "OPENSEARCH_URL": CONFIG.require("opensearch_url"),
+        "OPENSEARCH_INDEX_PREFIX": "navigator",
+        "OPENSEARCH_REQUEST_TIMEOUT": "30",
+        "OPENSEARCH_USE_SSL": "True",
+        "OPENSEARCH_VERIFY_CERTS": "True",
+        "OPENSEARCH_SSL_WARNINGS": "True",
+        "OPENSEARCH_INDEX_EMBEDDING_DIM": "768",
+        "SUPERUSER_EMAIL": CONFIG.require("superuser_email"),
+        "SUPERUSER_PASSWORD": CONFIG.require("superuser_password"),
+        "SECRET_KEY": CONFIG.require("backend_secret_key"),
+        "PASSWORD_RESET_TOKEN_EXPIRY_MINUTES": "30",
+        "SENDGRID_ENABLED": CONFIG.require("sendgrid_enabled"),
+        "SENDGRID_API_KEY": CONFIG.require("sendgrid_api_key"),
+        "SENDGRID_FROM_EMAIL": CONFIG.require("sendgrid_from_email"),
+        "CDN_DOMAIN": CONFIG.require("cdn_domain"),
+        "PIPELINE_BUCKET": CONFIG.require("pipeline_s3_bucket"),
+        "PUBLIC_APP_URL": f"https://{app_domain}",
     }
 
     return environment
@@ -49,9 +51,9 @@ def _create_backend_environment() -> dict[str, str]:
 
 def _create_apprunner_config() -> aws.apprunner.ServiceSourceConfigurationArgs:
     # Create the main config for the backend AppRunner service
-    account_id=aws.get_caller_identity().account_id
-    image_identifier=CONFIG.require("backend_image_identifier")
-    env=_create_backend_environment()
+    account_id = aws.get_caller_identity().account_id
+    image_identifier = CONFIG.require("backend_image_identifier")
+    env = _create_backend_environment()
 
     image_config = (
         aws.apprunner.ServiceSourceConfigurationImageRepositoryImageConfigurationArgs(
