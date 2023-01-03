@@ -8,6 +8,7 @@ SMALL_INSTANCE = aws.apprunner.ServiceInstanceConfigurationArgs()
 BIG_INSTANCE = aws.apprunner.ServiceInstanceConfigurationArgs(
     cpu="2 vCPU",
     memory="4 GB",
+    instance_role_arn=CONFIG.require("apprunner_backend_instance_role_arn"),
 )
 
 
