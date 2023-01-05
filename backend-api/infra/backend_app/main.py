@@ -1,20 +1,106 @@
+import json
+
 import pulumi
 import pulumi_aws as aws
 
 from util.naming import NAME_PREFIX, default_tags
 
 CONFIG = pulumi.config.Config()
-SMALL_INSTANCE = aws.apprunner.ServiceInstanceConfigurationArgs()
-BIG_INSTANCE = aws.apprunner.ServiceInstanceConfigurationArgs(
-    cpu="2 vCPU",
-    memory="4 GB",
-    instance_role_arn=CONFIG.require("apprunner_backend_instance_role_arn"),
-)
+_S3_ACCESS_POLICY = {
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": ["s3:PutObject"],
+            "Resource": f"arn:aws:s3:::{CONFIG.require('pipeline_s3_bucket')}/*",
+            "Effect": "Allow",
+        },
+    ],
+}
+_ECR_ACCESS_POLICY = {
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "ecr:GetDownloadUrlForLayer",
+                "ecr:BatchGetImage",
+                "ecr:DescribeImages",
+                "ecr:GetAuthorizationToken",
+                "ecr:BatchCheckLayerAvailability"
+            ],
+            "Resource": "*"
+        }
+    ]
+}
 
 
-def _get_ecr_access_role_arn(account_id) -> str:
-    # This can be found in IAM -> Roles
-    return f"arn:aws:iam::{account_id}:role/service-role/AppRunnerECRAccessRole"
+
+def _get_apprunner_instance_role() -> aws.iam.Role:
+    apprunner_instance_role = aws.iam.Role(
+        f"{NAME_PREFIX}-apprunner-instance-role",
+        assume_role_policy=json.dumps(
+            {
+                "Version": "2012-10-17",
+                "Statement": [
+                    {
+                        "Action": "sts:AssumeRole",
+                        "Effect": "Allow",
+                        "Sid": "",
+                        "Principal": {
+                            "Service": "tasks.apprunner.amazonaws.com",
+                        },
+                    },
+                ],
+            }
+        ),
+        tags=default_tags,
+    )
+
+    s3_access_policy = aws.iam.Policy(
+        f"{NAME_PREFIX}-apprunner-s3-access-policy",
+        policy=json.dumps(_S3_ACCESS_POLICY),
+    )
+    aws.iam.RolePolicyAttachment(
+        f"{NAME_PREFIX}-apprunner-role-policy-attach-s3-access-policy",
+        role=apprunner_instance_role.name,
+        policy_arn=s3_access_policy.arn,
+    )
+
+    return apprunner_instance_role
+
+
+def _get_apprunner_access_role() -> aws.iam.Role:
+    apprunner_access_role = aws.iam.Role(
+        f"{NAME_PREFIX}-apprunner-access-role",
+        assume_role_policy=json.dumps(
+            {
+                "Version": "2012-10-17",
+                "Statement": [
+                    {
+                        "Action": "sts:AssumeRole",
+                        "Effect": "Allow",
+                        "Sid": "",
+                        "Principal": {
+                            "Service": "build.apprunner.amazonaws.com",
+                        },
+                    },
+                ],
+            }
+        ),
+        tags=default_tags,
+    )
+
+    ecr_access_policy = aws.iam.Policy(
+        f"{NAME_PREFIX}-apprunner-ecr-access-policy",
+        policy=json.dumps(_ECR_ACCESS_POLICY),
+    )
+    aws.iam.RolePolicyAttachment(
+        f"{NAME_PREFIX}-apprunner-role-policy-attach-ecr-access-policy",
+        role=apprunner_access_role.name,
+        policy_arn=ecr_access_policy.arn,
+    )
+
+    return apprunner_access_role
 
 
 def _create_backend_environment() -> dict[str, str]:
@@ -73,7 +159,7 @@ def _create_apprunner_config() -> aws.apprunner.ServiceSourceConfigurationArgs:
         auto_deployments_enabled=False,
         image_repository=ecr_repo,
         authentication_configuration=aws.apprunner.ServiceSourceConfigurationAuthenticationConfigurationArgs(
-            access_role_arn=_get_ecr_access_role_arn(account_id),
+            access_role_arn=_get_apprunner_access_role().arn,
         ),
     )
 
@@ -123,7 +209,11 @@ def create_backend_service() -> aws.apprunner.Service:
     backend_app = aws.apprunner.Service(
         resource_name=f"{NAME_PREFIX}-app",
         service_name=f"{NAME_PREFIX}-app",
-        instance_configuration=BIG_INSTANCE,
+        instance_configuration=aws.apprunner.ServiceInstanceConfigurationArgs(
+            cpu="2 vCPU",
+            memory="4 GB",
+            instance_role_arn=_get_apprunner_instance_role().arn,
+        ),
         source_configuration=_create_apprunner_config(),
         network_configuration=aws.apprunner.ServiceNetworkConfigurationArgs(
             egress_configuration=aws.apprunner.ServiceNetworkConfigurationEgressConfigurationArgs(
