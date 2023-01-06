@@ -8,7 +8,7 @@ config:
   backend:apprunner_backend_max_instance_count: "3"
   backend:apprunner_backend_min_instance_count: "1"
   backend:backend_image_identifier:
-    secure: AAABAFln1J0o5OhuDWMUevT7ukEotvwHvtM7TSw/2XMI66ZJPH/CNvaplO/T38ovYQDWmmBRhl4xC9YmmhorM3/zwaOZpJyy4dwSg3A6WR3r83BcWN+1P5fmxyfcGiF6zyYD3xE=
+    secure: AAABABd0k6VRVYV/PP8LJ5qOFfDhbWQGvKr3/SthkctLrxOV0Y6WH479Yg4R3nsSQ6YsDhsKJ55/CTKcIR3/6W9jXptHLGeqoDTRHxV3cO2inqW0UvZj2GqRFiHA0Y5ocaezdh1oz7db
   backend:backend_secret_key:
     secure: AAABALXiRqB+42P7qzNHrQZ4S04/6RThMle+P0QFsPxeSHW4e6juH4x7Gd6zVrcgLLQsp42iI9iiaOsxtS/GqBQbajs=
   backend:cdn_domain:
@@ -21,7 +21,7 @@ config:
   backend:opensearch_user:
     secure: AAABAPsM/LRj8GdIyS0QUiH3wnNXhh4BHnGefE9p1fCPJScWEaxo2w==
   backend:pipeline_s3_bucket:
-    secure: AAABACiH8AWJ5RgDANcRkHnenAaWwzp71o34sr1mN2UKGYJSFkCwSbf+UPBcXcTYpiVRAoQN+eUaA1g9
+    secure: AAABAGSJAnUN/DhCoYfkkpKA/i57GOYhgLkT0fIBGfqfi0PoFK5N+WWRvp2wi6HBjf7qnKHXppTXM9e4I12krUI3
   backend:rds_address:
     secure: AAABAJhjdZfeRcJw+0fAsK90GZOhfGRQExY2YxkkftrLPTJY6eFq29Nghe62TV96Kfr/6Epf34z9XgaKMmgXVNIN4P+LO/Ede1Dy9qSfLgvc51bFq+M99npx
   backend:rds_password:
