@@ -139,7 +139,7 @@ def _create_backend_environment() -> dict[str, str]:
 def _create_apprunner_config() -> aws.apprunner.ServiceSourceConfigurationArgs:
     # Create the main config for the backend AppRunner service
     account_id = aws.get_caller_identity().account_id
-    image_identifier = CONFIG.require("backend_image_identifier")
+    image_identifier = f"{CONFIG.require("ecr_uri")}:{CONFIG.require("docker_tag")}"
     env = _create_backend_environment()
 
     image_config = (

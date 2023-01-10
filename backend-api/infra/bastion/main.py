@@ -75,7 +75,6 @@ def _get_instance_profile_for_bastion() -> aws.iam.InstanceProfile:
         tags=default_tags,
     )
 
-
     # Policy attachments for bastion role
     aws.iam.RolePolicyAttachment(
         "bastion-role-policy-attach-AmazonSSMManagedInstanceCore",
@@ -126,30 +125,35 @@ def create_bastion() -> aws.ec2.Instance:
         rds_username = CONFIG.require("rds_username")
         rds_password = CONFIG.require("rds_password")
         rds_address = CONFIG.require("rds_address")
-        rds_url = f"postgresql://{rds_username}:{rds_password}@{rds_address}:5432/navigator"
+        rds_url = (
+            f"postgresql://{rds_username}:{rds_password}@{rds_address}:5432/navigator"
+        )
 
-        user_data += "echo \"# DO NOT EDIT: WILL BE DESTROYED ON REDEPLOY\" >> /etc/BASTION-ENV\n"
-        user_data += "echo \"#\" >> /etc/BASTION-ENV\n"
-        user_data += "echo \"# Useful Env Vars:\" >> /etc/BASTION-ENV\n"
-        user_data += f"echo \"RDS_URL={rds_url}\" >> /etc/BASTION-ENV\n"
+        user_data += (
+            'echo "# DO NOT EDIT: WILL BE DESTROYED ON REDEPLOY" >> /etc/BASTION-ENV\n'
+        )
+        user_data += 'echo "#" >> /etc/BASTION-ENV\n'
+        user_data += 'echo "# Useful Env Vars:" >> /etc/BASTION-ENV\n'
+        user_data += f'echo "RDS_URL={rds_url}" >> /etc/BASTION-ENV\n'
 
         # Add Opensearch details to env file
         opensearch_user = CONFIG.require("opensearch_user")
         opensearch_password = CONFIG.require("opensearch_password")
         opensearch_url = CONFIG.require("opensearch_url")
 
-        user_data += f"echo \"OPENSEARCH_URL={opensearch_url}\" >> /etc/BASTION-ENV\n"
-        user_data += f"echo \"OPENSEARCH_USER={opensearch_user}\" >> /etc/BASTION-ENV\n"
-        user_data += f"echo \"OPENSEARCH_PASSWORD={opensearch_password}\" >> /etc/BASTION-ENV\n"
-        user_data += "echo \"OPENSEARCH_INDEX_PREFIX=navigator\" >> /etc/BASTION-ENV\n"
-        user_data += "echo \"OPENSEARCH_USE_SSL=True\" >> /etc/BASTION-ENV\n"
-        user_data += "echo \"OPENSEARCH_VERIFY_CERTS=True\" >> /etc/BASTION-ENV\n"
-        user_data += "echo \"OPENSEARCH_SSL_SHOW_WARN=True\" >> /etc/BASTION-ENV\n"
+        user_data += f'echo "OPENSEARCH_URL={opensearch_url}" >> /etc/BASTION-ENV\n'
+        user_data += f'echo "OPENSEARCH_USER={opensearch_user}" >> /etc/BASTION-ENV\n'
+        user_data += (
+            f'echo "OPENSEARCH_PASSWORD={opensearch_password}" >> /etc/BASTION-ENV\n'
+        )
+        user_data += 'echo "OPENSEARCH_INDEX_PREFIX=navigator" >> /etc/BASTION-ENV\n'
+        user_data += 'echo "OPENSEARCH_USE_SSL=True" >> /etc/BASTION-ENV\n'
+        user_data += 'echo "OPENSEARCH_VERIFY_CERTS=True" >> /etc/BASTION-ENV\n'
+        user_data += 'echo "OPENSEARCH_SSL_SHOW_WARN=True" >> /etc/BASTION-ENV\n'
 
         # Add indexer input details
-        pipeline_bucket = CONFIG.require('pipeline_s3_bucket')
-        user_data += f"echo \"INDEXER_INPUT_PREFIX=s3://{pipeline_bucket}/indexer_input\" >> /etc/BASTION-ENV\n"
-
+        pipeline_bucket = CONFIG.require("pipeline_s3_bucket")
+        user_data += f'echo "INDEXER_INPUT_PREFIX=s3://{pipeline_bucket}/indexer_input" >> /etc/BASTION-ENV\n'
 
     bastion_instance_name = f"{NAME_PREFIX}-bastion-server"
     tags = dict(default_tags)
@@ -167,7 +171,7 @@ def create_bastion() -> aws.ec2.Instance:
         iam_instance_profile=bastion_profile.name,
         root_block_device=aws.ec2.InstanceRootBlockDeviceArgs(
             volume_size=32,  # 32G root block device
-        )
+        ),
     )
 
     pulumi.export("bastion.id", instance.id)
