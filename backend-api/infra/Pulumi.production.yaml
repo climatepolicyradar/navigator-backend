@@ -7,18 +7,18 @@ config:
   backend:apprunner_backend_max_concurrency: "10"
   backend:apprunner_backend_max_instance_count: "3"
   backend:apprunner_backend_min_instance_count: "1"
-  backend:ecr_uri:
-    secure: AAABANQWYaHFw/61WVZWPBFQzMJ5M2RdmxkZWC0qyyaleqvHdmzy0MgSsvjkA8Zs14ibYX2DOQHz+TS6gnK26oqEPcQsDK0+nUfmEJPcRgTxa4pqqhXLSLKi54G0Fg==
   backend:backend_secret_key:
     secure: AAABALXiRqB+42P7qzNHrQZ4S04/6RThMle+P0QFsPxeSHW4e6juH4x7Gd6zVrcgLLQsp42iI9iiaOsxtS/GqBQbajs=
   backend:cdn_domain:
     secure: AAABABob+soIsk6NeJY5jbURn8uPKt6LdO3mBYTfqMB1uv4L6jEQUsoKsi7UQVCPKYDKSm4Cmf+9Uw==
-  backend:docker_tag: 1.0.4-beta
+  backend:docker_tag: 1.0.5-beta
+  backend:ecr_uri:
+    secure: AAABANQWYaHFw/61WVZWPBFQzMJ5M2RdmxkZWC0qyyaleqvHdmzy0MgSsvjkA8Zs14ibYX2DOQHz+TS6gnK26oqEPcQsDK0+nUfmEJPcRgTxa4pqqhXLSLKi54G0Fg==
   backend:enable_api_docs: "False"
   backend:opensearch_password:
     secure: AAABAMH5FCXD4WQLvAkp9dKiQd6tbi+M7wtYG69gTXGsY2lq7mZpgosz2QlPBQBXOyXvjCglfqGM/O0=
   backend:opensearch_url:
-    secure: AAABAMX3G7fw9QgcUbosK4q2SD7tN2JFLIgqw2AsVtLnn4J7jPg+ifyQ7ruCrWk6jOpMfxxNpsDX04LMb3mTPUTNSzyQj+Zp1hDLmxYHdkPMXDC1QEICkl5XMUn71nnIhcNAAx4+cvUqC7etdBAg0gsFzTGb9C/+Ln0=
+    secure: AAABAJMixht8Cb5/KY+OW9dsYBagK1QhlOLjKtzFRN/Ke+B6D6FXpEfEEO7aEpjTB5/6N1xefeHAJQQlR4+UCz/azf3xUwtFoOs7TD5pfCpIARhwINfyRzpJ7LIeYyhztG6mPq4S8/ktWePM3zLVYfpSLS1FotV8Eqo/
   backend:opensearch_user:
     secure: AAABAPsM/LRj8GdIyS0QUiH3wnNXhh4BHnGefE9p1fCPJScWEaxo2w==
   backend:pipeline_s3_bucket:
