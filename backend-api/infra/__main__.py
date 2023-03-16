@@ -3,10 +3,12 @@ import pulumi
 
 from backend_app import create_backend_service
 from bastion import create_bastion
-from util.validate_aws_account import validate_aws_account
+from util.validate_aws_account import validate_aws_account, validate_stack_and_branch
 
 
 validate_aws_account()
+validate_stack_and_branch()
+
 RUNTIME = "python3.9"
 CONFIG = pulumi.Config()
 
