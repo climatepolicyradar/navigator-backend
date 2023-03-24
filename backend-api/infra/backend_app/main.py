@@ -3,7 +3,7 @@ import json
 import pulumi
 import pulumi_aws as aws
 
-from util.naming import NAME_PREFIX, default_tags
+from util.naming import NAME_PREFIX, DEFAULT_TAGS
 
 CONFIG = pulumi.config.Config()
 _S3_ACCESS_POLICY = {
@@ -52,7 +52,7 @@ def _get_apprunner_instance_role() -> aws.iam.Role:
                 ],
             }
         ),
-        tags=default_tags,
+        tags=DEFAULT_TAGS,
     )
 
     s3_access_policy = aws.iam.Policy(
@@ -86,7 +86,7 @@ def _get_apprunner_access_role() -> aws.iam.Role:
                 ],
             }
         ),
-        tags=default_tags,
+        tags=DEFAULT_TAGS,
     )
 
     ecr_access_policy = aws.iam.Policy(
@@ -165,7 +165,7 @@ def _create_apprunner_config() -> aws.apprunner.ServiceSourceConfigurationArgs:
 
 def _create_backend_vpc_connector() -> aws.apprunner.VpcConnector:
     # Create a VPC connector to allow AppRunner instances to access private services
-    vpc_connector_tags = dict(default_tags)
+    vpc_connector_tags = dict(DEFAULT_TAGS)
     vpc_connector_tags["Name"] = f"{NAME_PREFIX}-vpc-connector"
     vpc_connector = aws.apprunner.VpcConnector(
         f"{NAME_PREFIX}-vpc-connector",
@@ -203,7 +203,7 @@ def create_backend_service() -> aws.apprunner.Service:
     vpc_connector = _create_backend_vpc_connector()
 
     # Create the backend AppRunner app instance
-    app_tags = dict(default_tags)
+    app_tags = dict(DEFAULT_TAGS)
     app_tags["Name"] = f"{NAME_PREFIX}-app"
     backend_app = aws.apprunner.Service(
         resource_name=f"{NAME_PREFIX}-app",

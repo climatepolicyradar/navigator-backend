@@ -4,7 +4,7 @@ import pathlib
 import pulumi
 import pulumi_aws as aws
 
-from util.naming import AMAZON_OWNER_ID, NAME_PREFIX, default_tags
+from util.naming import AMAZON_OWNER_ID, NAME_PREFIX, DEFAULT_TAGS
 
 USEFUL_ENV_VARS = """# DO NOT EDIT: WILL BE DESTROYED ON REDEPLOY
 #
@@ -182,7 +182,7 @@ def _get_instance_profile_for_bastion() -> aws.iam.InstanceProfile:
                 ],
             }
         ),
-        tags=default_tags,
+        tags=DEFAULT_TAGS,
     )
 
     # Policy attachments for bastion role
@@ -229,7 +229,7 @@ def _get_instance_profile_for_bastion() -> aws.iam.InstanceProfile:
     return aws.iam.InstanceProfile(
         "bastion-instance-profile",
         role=instance_profile_role.name,
-        tags=default_tags,
+        tags=DEFAULT_TAGS,
     )
 
 
@@ -308,7 +308,7 @@ def create_bastion() -> aws.ec2.Instance:
         user_data += f"chown -R ssm-user:ssm-user /home/ssm-user\n"
 
     bastion_instance_name = f"{NAME_PREFIX}-bastion-server"
-    tags = dict(default_tags)
+    tags = dict(DEFAULT_TAGS)
     tags["Name"] = bastion_instance_name
     instance = aws.ec2.Instance(
         bastion_instance_name,
