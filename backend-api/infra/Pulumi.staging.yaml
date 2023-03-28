@@ -24,7 +24,7 @@ config:
   backend:pipeline_s3_bucket:
     secure: AAABAMtnHThU06R3ExG7S3mAo6Cm0Ovtwf8b1iAjhm3zh6mk4XuVT/YXOZOK+yj0dLGnqHplmLfAOC1Non6o
   backend:rds_address:
-    secure: AAABAP+dvT8wA3PTWF0W6X72KP+6yLCYfY5CHH/wFyGUlhMbByNQBkt9kimviwJDc5cqoLV1oGZinvOo2fLp0B6qyycodeEeD+0NmnyGTSeQFS2iSzRLzfutsBr/XQ==
+    secure: AAABANfnOC+Rj4RqozKiIRjBB/tvtL3X366JgpCULFax7I5vTPBJBdaFAxEgWObeDRbAPcLuYYfyKACh5VMKc6WgayJpPQCZhfGYY4AXkRXcoK91ngICJP+V8bFyHGADPhrcOLifqnOv
   backend:rds_password:
     secure: AAABAJhip2hF2bcpIs0stuloO6o5IchgXmpGB3L8MfpcisULiAuWnDTB8YCUhRq4ZpkyttyQ74ALIYiJzmZFHEdgzGE=
   backend:rds_username:
