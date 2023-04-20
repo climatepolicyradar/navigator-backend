@@ -107,9 +107,10 @@ def _create_backend_environment() -> dict[str, str]:
     rds_username = CONFIG.require("rds_username")
     rds_password = CONFIG.require("rds_password")
     rds_address = CONFIG.require("rds_address")
+    rds_database = CONFIG.require("rds_database")
     app_domain = CONFIG.require("app_domain")
     environment: dict[str, str] = {
-        "DATABASE_URL": f"postgresql://{rds_username}:{rds_password}@{rds_address}:5432/navigator",
+        "DATABASE_URL": f"postgresql://{rds_username}:{rds_password}@{rds_address}:5432/{rds_database}",
         "ENABLE_API_DOCS": CONFIG.require("enable_api_docs"),
         "OPENSEARCH_USER": CONFIG.require("opensearch_user"),
         "OPENSEARCH_PASSWORD": CONFIG.require("opensearch_password"),
