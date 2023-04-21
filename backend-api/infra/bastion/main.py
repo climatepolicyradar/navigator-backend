@@ -78,6 +78,7 @@ echo "Populating the index"
 docker run --entrypoint python \
     --network=host \
     --env-file=/home/ssm-user/INDEXER-ENV \
+    -e OPENSEARCH_URL=\\$NEW_INDEX_URL \
     -v /home/ssm-user/data:/app/data \
     {indexer_ecr_uri} -m cli.index_data /app/data/indexer_input
 
