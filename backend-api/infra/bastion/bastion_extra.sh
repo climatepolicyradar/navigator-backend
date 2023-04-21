@@ -37,6 +37,7 @@ yum install -y socat
 yum install -y git
 yum install -y docker
 yum install -y jq
+yum install -y tmux
 
 systemctl enable docker
 systemctl start docker
