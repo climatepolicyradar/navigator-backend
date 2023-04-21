@@ -11,7 +11,7 @@ config:
     secure: AAABAH1ulQEOoFT1/hT73pt3bxZybgDgsm7nVInMobMPgeyrj02e9fNV9MSBxWTJlzaRxGbnAqdg6xogxW7v3V18YhI=
   backend:cdn_domain:
     secure: AAABAC+wjVrpg7yGyqexg+GNq8k/GZQ9vWj6UE5oyPIe2m5X4gj607Omay6QsHchJLjfWlUtVJvx5f/sw7xqgtRE
-  backend:docker_tag: 1.1.5-beta
+  backend:docker_tag: 1.1.7-beta
   backend:ecr_uri:
     secure: AAABAP6JE9e3JKIBI7mXrMQapw+lERXzcRlZUSeyDsyY/b6m/FD5wJ4HqD+IIviLC+mmnuQN6LCyM2UMy9+ut6bLk86Ayu+qpj84EJu1SlhkTNwr79kz2v7qWgtKLg==
   backend:enable_api_docs: "False"
