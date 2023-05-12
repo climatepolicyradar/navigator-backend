@@ -30,11 +30,6 @@ config:
     secure: AAABAEDbiCuhYGjQV4WUn0BJwRNz7PACcTFInxnwVM2mq2NbGCW8doK+TtZ8u1PS0/SXijFN6A7VwPNV
   backend:rds_username:
     secure: AAABADf8riZQy0t2rmQl9OUg3iBpxRHlrtNzNkLUVxtCtRfbBgx77DhyESUSoHc=
-  backend:sendgrid_api_key:
-    secure: AAABAPCyzVRLA8Zr26OyeUGX+6SaDwLqup3grWs5+9W9Zp32ECujEUuyJebLpwEa4UXkFAeW3UHI8icA8+lS/k/yZMoYLHJRAKzE5KDc1L6OQ1UNe6IFCr9qffsstIRNvaUq/wE=
-  backend:sendgrid_enabled: "False"
-  backend:sendgrid_from_email:
-    secure: AAABAIpJ7i2aeZq4u0dWB0WDKLJp/YCgyFUFFUN3k9T6u7jOLKCsFgkpB+3uk5D0J1TTDkiqdn9JINN8QNY=
   backend:slack_webhook_url:
     secure: AAABAHxkABnIU+5+rIAd8gvH69xaRuPRxHftxtM/XV0pMdws4a+phunNu0RfAnDgcKt8GIhL+pb0Lzb0GaPeS6adhBvyqzdP0UrLZHA5sLJL7iZBgpxyg7YjPHcKIyklnqMpg+R20z3ie7MT3InYTlM=
   backend:superuser_email:

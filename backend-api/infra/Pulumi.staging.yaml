@@ -11,7 +11,7 @@ config:
     secure: AAABAKOo/DxmoUIaoUSjiT0vCo1dUgw6Y5A2UbLI450bK2wdvYcyfoKzlJfwatjZhKhNXBC2CKVXOo8f2O1xzT1HkUo=
   backend:cdn_domain:
     secure: AAABAF16aYpom8Na+k0DhFXd1zqeyt2X8s1zbWr2/Zk99WWNR9xsgIaH1DD8N/DQhQMlnjIII7/iMsfKwH0=
-  backend:docker_tag: 1.1.8-beta
+  backend:docker_tag: 1.1.9-beta
   backend:ecr_uri:
     secure: AAABANTxfBqjgN+lHK4XuhfDSeCJqrk/4CnwnJ0WFqdOfUkpACc7Mj0TvAZ5grd0TItaP8pQLbyiuJxPazqf7TBLtPox92PW9JV5cmhnL50flH/52kpcR1L81MfvRw==
   backend:enable_api_docs: "False"
@@ -30,11 +30,6 @@ config:
     secure: AAABAJhip2hF2bcpIs0stuloO6o5IchgXmpGB3L8MfpcisULiAuWnDTB8YCUhRq4ZpkyttyQ74ALIYiJzmZFHEdgzGE=
   backend:rds_username:
     secure: AAABAJ408h7d+0FcPcvVIeJoTbItDe8v20AloT1fxZabK3UWaE4ug63SVMBCpTw=
-  backend:sendgrid_api_key:
-    secure: AAABAAYtRXlVTehLBSZ3ycAaKQgm4tJ0cPQMP9S89n9tS77fYGStINHxasCjNyrgts0EomMnP6ZUq6zZGVfs9Fr3lrf6avtHUH4DwQa+FuJrq4jEs+eEJ1EJfzUgJxu5m4ONSCQ=
-  backend:sendgrid_enabled: "False"
-  backend:sendgrid_from_email:
-    secure: AAABAH863JmknJgRE1wVVnxHxWp+tWXpvYQEpOSY88C6VsfmWjYuJpV9n+5h9WErFdQDVZtvHvrOKsdzhYk=
   backend:slack_webhook_url:
     secure: AAABAPIr0+BFbVv35+VyJHvpmShnBMQiJGYH4sNGvqQ8j2P/cooqcJWUFAGSGsbHOJPMt6E5g1VibWlfpvkZIe8VMmWkRU1FhPaIYGwg3tFyHCEk5hyMHAleXlYcgolZtWV/DwBDna/B7zwLm3aGeV0=
   backend:superuser_email:
