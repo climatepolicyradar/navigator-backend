@@ -69,9 +69,6 @@ def validate_stack_and_branch() -> None:
 
     This is to prevent accidental deployments to the wrong environment and from the wrong branch.
     """
-    if is_branch_dirty():
-        raise RuntimeError("The current branch has uncommitted changes.\n\n")
-
     stack = pulumi.get_stack()
     branch = get_active_branch()
     deployment_branch = "main"
@@ -82,6 +79,9 @@ def validate_stack_and_branch() -> None:
     deploy_to_prod_stack_allowed = convert_str_to_bool(
         os.getenv("DEPLOY_TO_PROD_STACK_ALLOWED", "False")
     )
+
+    if deploy_from_main_branch_only and is_branch_dirty():
+        raise RuntimeError("The current branch has uncommitted changes.\n\n")
 
     if stack in ["production"]:
         if not deploy_to_prod_stack_allowed:
