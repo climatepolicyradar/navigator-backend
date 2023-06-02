@@ -27,7 +27,7 @@ OPENSEARCH_USE_SSL=True
 OPENSEARCH_VERIFY_CERTS=True
 OPENSEARCH_SSL_SHOW_WARN=True
 TARGET_LANGUAGES=en
-INDEXER_INPUT_PREFIX=s3://{pipeline_bucket}/indexer_input
+INDEXER_INPUT_PREFIX=s3://{pipeline_bucket}/opensearch_input/
 """
 
 BASHRC_EXTRA = """# Set an appropriate prompt & default to starting in home dir
@@ -44,6 +44,7 @@ set -euo pipefail
 
 OLD_INDEX_URL=\\$(echo "\\${environment}_OPENSEARCH_URL" | sed 's:/*\\$::')
 NEW_INDEX_URL=\\$(echo "\\${{1:?}}" | sed 's:/*\\$::')
+NEW_INDEX_INPUT_FILES_FOLDER=\\$(echo "\\${{2:?}}" | sed 's:/*\\$::')
 
 if [[ "\\$OLD_INDEX_URL" == "\\$NEW_INDEX_URL" ]]; then
   echo "The given index to populate is the same as the current running {environment} index!"
@@ -71,7 +72,7 @@ docker run --entrypoint aws \
     -e OPENSEARCH_URL=\\$NEW_INDEX_URL \
     -v /home/ssm-user/data:/app/data \
     {indexer_ecr_uri} \
-    s3 sync \\${{INDEXER_INPUT_PREFIX}} /app/data/indexer_input
+    s3 sync "\\${{INDEXER_INPUT_PREFIX}}\\${{NEW_INDEX_INPUT_FILES_FOLDER}}" /app/data/indexer_input
 
 # Populate the search index
 echo "Populating the index"
