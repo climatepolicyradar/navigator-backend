@@ -4,9 +4,9 @@ config:
     secure: AAABAH+jCOwTUdGondSq5cbvNTz4jP2z2y7wqbMW4ny3CtRw1o/LO3RYwMXtMXQitUiz0t+3AhIRLYiHh6A=
   backend:app_domain:
     secure: AAABALyyU7eKxoZ0KYKfESCFxpMKkj05yept1205WFXRZrcfOzteWMVDdOlt5UJB9GOqu4cwiBorh+P2hwI=
-  backend:apprunner_backend_max_concurrency: "50"
+  backend:apprunner_backend_max_concurrency: "1"
   backend:apprunner_backend_max_instance_count: "10"
-  backend:apprunner_backend_min_instance_count: "1"
+  backend:apprunner_backend_min_instance_count: "3"
   backend:backend_secret_key:
     secure: AAABAKOo/DxmoUIaoUSjiT0vCo1dUgw6Y5A2UbLI450bK2wdvYcyfoKzlJfwatjZhKhNXBC2CKVXOo8f2O1xzT1HkUo=
   backend:cdn_domain:
