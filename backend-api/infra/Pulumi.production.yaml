@@ -4,7 +4,7 @@ config:
     secure: AAABAIlFvQ5hhahfxNRjIr8EcLnBooCN3WFXQxPFw9cwD+VFNJ4HttbA4DDaH3zW5RG0v+q6zN+nXQ==
   backend:app_domain:
     secure: AAABAPraZb2QpOllBsdnRMYyd71wT8t0NzxxkdO5cRkiHilBoCuaOmCXbcgdKd9LNxwHeeZX9kDS0A==
-  backend:apprunner_backend_max_concurrency: "20"
+  backend:apprunner_backend_max_concurrency: "10"
   backend:apprunner_backend_max_instance_count: "25"
   backend:apprunner_backend_min_instance_count: "3"
   backend:backend_secret_key:
