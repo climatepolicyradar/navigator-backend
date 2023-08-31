@@ -18,11 +18,9 @@ config:
   backend:opensearch_password:
     secure: AAABAMH5FCXD4WQLvAkp9dKiQd6tbi+M7wtYG69gTXGsY2lq7mZpgosz2QlPBQBXOyXvjCglfqGM/O0=
   backend:opensearch_url:
-    secure: AAABAONEHIn0GTca0oxpZ9P7p8kNElEWTipH/AknyTqWnEws8UbCDFg9cn61kQi+7YR9m5Ugrd8Tsrl2R0rWx1jwCG5IL0XK2dMOeyvU4AsfhmdiDokVy3KSZosTO0jJvymowwWkfppJnn1xGpKt0n8ByHwXnI13ZZAv
+    secure: AAABAEd/SujM/q45dZtb/Vnic0QkFUfLNzNxR0uUHrARpHBC6reyns93t3EbgRjfJKUwY9lo6xxUDRiy+VN1fwgXihTFQ07lLy34R08r7WtXA+WW6jtpthz2wdbnISrEuaoDBe0nYmbYlG80ows7++zBTvu+x5VIEQKF
   backend:opensearch_user:
     secure: AAABAPsM/LRj8GdIyS0QUiH3wnNXhh4BHnGefE9p1fCPJScWEaxo2w==
-  backend:opnesearch_url:
-    secure: AAABAMMm7Wri7+aVjpZ/14TU9heSHkJRGbbdiTeK9i51M/y49GmHwJlJ4G/IeXGk25hAk8HMhweiu73TKFX4apDaHTVJmADB7EhedeRrTCW3dz7lfH9elmakTyluRunsGe9McpY/4p9Z3qIUXBArL/aLXr/sRbG5Isko
   backend:pipeline_s3_bucket:
     secure: AAABAGSJAnUN/DhCoYfkkpKA/i57GOYhgLkT0fIBGfqfi0PoFK5N+WWRvp2wi6HBjf7qnKHXppTXM9e4I12krUI3
   backend:rds_address:
