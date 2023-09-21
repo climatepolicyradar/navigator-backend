@@ -11,21 +11,21 @@ config:
     secure: AAABALXiRqB+42P7qzNHrQZ4S04/6RThMle+P0QFsPxeSHW4e6juH4x7Gd6zVrcgLLQsp42iI9iiaOsxtS/GqBQbajs=
   backend:cdn_domain:
     secure: AAABABob+soIsk6NeJY5jbURn8uPKt6LdO3mBYTfqMB1uv4L6jEQUsoKsi7UQVCPKYDKSm4Cmf+9Uw==
-  backend:docker_tag: 1.3.13-beta
+  backend:docker_tag: 1.3.15-beta
   backend:ecr_uri:
     secure: AAABANQWYaHFw/61WVZWPBFQzMJ5M2RdmxkZWC0qyyaleqvHdmzy0MgSsvjkA8Zs14ibYX2DOQHz+TS6gnK26oqEPcQsDK0+nUfmEJPcRgTxa4pqqhXLSLKi54G0Fg==
   backend:enable_api_docs: "False"
   backend:opensearch_password:
     secure: AAABAMH5FCXD4WQLvAkp9dKiQd6tbi+M7wtYG69gTXGsY2lq7mZpgosz2QlPBQBXOyXvjCglfqGM/O0=
   backend:opensearch_url:
-    secure: AAABAEd/SujM/q45dZtb/Vnic0QkFUfLNzNxR0uUHrARpHBC6reyns93t3EbgRjfJKUwY9lo6xxUDRiy+VN1fwgXihTFQ07lLy34R08r7WtXA+WW6jtpthz2wdbnISrEuaoDBe0nYmbYlG80ows7++zBTvu+x5VIEQKF
+    secure: AAABAIO6l49aa5VBbwB9wYIl1mn+iIIzXVk7Uspu7YQrqkh4HIXj3P2HEuVEO921w82ZBmNlb7kfJBveZHZVZ3RF7rs63qZ3+m/tJumGSW+ZPBWe1TZ34OjHBzExvq6vrh/yVdbx6M2nutktmwG3webi0ewP0c2bUtPT
   backend:opensearch_user:
     secure: AAABAPsM/LRj8GdIyS0QUiH3wnNXhh4BHnGefE9p1fCPJScWEaxo2w==
   backend:pipeline_s3_bucket:
     secure: AAABAGSJAnUN/DhCoYfkkpKA/i57GOYhgLkT0fIBGfqfi0PoFK5N+WWRvp2wi6HBjf7qnKHXppTXM9e4I12krUI3
   backend:rds_address:
     secure: AAABAFXy5n4Sd+Z564kVtEzCwlZX4wBlDF4lvWNFmbNx2W5hfogo1T0lW3ZagcbZFTKf7nPs3uD9B/JwNrEbHYHhi5fm2dhHNy+Ndk8QvPICfzFQXj/U6FbSdwK+37PF1Xe7m++v5dCZlWU5
-  backend:rds_database: navigator_2023_08_30
+  backend:rds_database: navigator_2023_09_20
   backend:rds_password:
     secure: AAABAI0utCMEjlEWoHHdqLQyyIGxI21geJRqYQo8udy/NYZOA4fk/rpQApOnDD4C3lM0CtFZ4g==
   backend:rds_username:
