@@ -316,7 +316,7 @@ def create_bastion() -> aws.ec2.Instance:
         bastion_instance_name,
         ami=bastion_ami.id,
         associate_public_ip_address=True,
-        instance_type=aws.ec2.InstanceType.M6A_LARGE,  # 2*CPU & 8GB RAM
+        instance_type=aws.ec2.InstanceType.M6A_X_LARGE,  # 4*CPU & 16GB RAM
         vpc_security_group_ids=[sg_bastion_id],
         subnet_id=subnet_id,
         user_data=user_data,
