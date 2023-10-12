@@ -18,14 +18,14 @@ config:
   backend:opensearch_password:
     secure: AAABAMH5FCXD4WQLvAkp9dKiQd6tbi+M7wtYG69gTXGsY2lq7mZpgosz2QlPBQBXOyXvjCglfqGM/O0=
   backend:opensearch_url:
-    secure: AAABAIO6l49aa5VBbwB9wYIl1mn+iIIzXVk7Uspu7YQrqkh4HIXj3P2HEuVEO921w82ZBmNlb7kfJBveZHZVZ3RF7rs63qZ3+m/tJumGSW+ZPBWe1TZ34OjHBzExvq6vrh/yVdbx6M2nutktmwG3webi0ewP0c2bUtPT
+    secure: AAABAFuL2Fk7o6w3T1FA8YHHJubpu69SWrztvTxVTKKB5UNWf9h8kbrowXHNbNBCB4AOXTN/f7Sp0PlwpGaXTtbufd9mOn6/Fb9ftc1AusXPyb74E0sSXoJxrTZcAQW/AyN15XMsMMwr3/YNqwmnQBt7x0N5a3zJCAb2
   backend:opensearch_user:
     secure: AAABAPsM/LRj8GdIyS0QUiH3wnNXhh4BHnGefE9p1fCPJScWEaxo2w==
   backend:pipeline_s3_bucket:
     secure: AAABAGSJAnUN/DhCoYfkkpKA/i57GOYhgLkT0fIBGfqfi0PoFK5N+WWRvp2wi6HBjf7qnKHXppTXM9e4I12krUI3
   backend:rds_address:
     secure: AAABAFXy5n4Sd+Z564kVtEzCwlZX4wBlDF4lvWNFmbNx2W5hfogo1T0lW3ZagcbZFTKf7nPs3uD9B/JwNrEbHYHhi5fm2dhHNy+Ndk8QvPICfzFQXj/U6FbSdwK+37PF1Xe7m++v5dCZlWU5
-  backend:rds_database: navigator_2023_09_20
+  backend:rds_database: navigator_2023_10_12
   backend:rds_password:
     secure: AAABAI0utCMEjlEWoHHdqLQyyIGxI21geJRqYQo8udy/NYZOA4fk/rpQApOnDD4C3lM0CtFZ4g==
   backend:rds_username:
