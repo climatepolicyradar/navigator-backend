@@ -1,7 +1,7 @@
 config:
   aws:region: eu-west-1
   backend:api_domain:
-    secure: AAABAIlFvQ5hhahfxNRjIr8EcLnBooCN3WFXQxPFw9cwD+VFNJ4HttbA4DDaH3zW5RG0v+q6zN+nXQ==
+    secure: AAABAL3zaj/zSAWCj4KM+jupRkrm6LNkubwZ2HoLldicarkI+Vrpw5RVv+CvSGGTX4xK06825yVwVg==
   backend:app_domain:
     secure: AAABAPraZb2QpOllBsdnRMYyd71wT8t0NzxxkdO5cRkiHilBoCuaOmCXbcgdKd9LNxwHeeZX9kDS0A==
   backend:apprunner_backend_max_concurrency: "10"
