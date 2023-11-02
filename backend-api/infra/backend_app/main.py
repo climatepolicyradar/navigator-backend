@@ -127,6 +127,11 @@ def _create_backend_environment() -> dict[str, str]:
         "CDN_DOMAIN": CONFIG.require("cdn_domain"),
         "PIPELINE_BUCKET": CONFIG.require("pipeline_s3_bucket"),
         "PUBLIC_APP_URL": f"https://{app_domain}",
+        "VESPA_CERT": CONFIG.require("vespa_cert"),
+        "VESPA_KEY": CONFIG.require("vespa_key"), 
+        # "VESPA_SEARCH_LIMIT": "150",  # default
+        # "VESPA_SEARCH_MATCHES_PER_DOC": "20", # default
+        "VESPA_URL": CONFIG.require("vespa_url"),
     }
 
     return environment
