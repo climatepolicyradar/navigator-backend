@@ -2,8 +2,7 @@ import json
 
 import pulumi
 import pulumi_aws as aws
-
-from util.naming import NAME_PREFIX, DEFAULT_TAGS
+from util.naming import DEFAULT_TAGS, NAME_PREFIX
 
 CONFIG = pulumi.config.Config()
 _S3_ACCESS_POLICY = {
@@ -128,7 +127,7 @@ def _create_backend_environment() -> dict[str, str]:
         "PIPELINE_BUCKET": CONFIG.require("pipeline_s3_bucket"),
         "PUBLIC_APP_URL": f"https://{app_domain}",
         "VESPA_CERT": CONFIG.require("vespa_cert"),
-        "VESPA_KEY": CONFIG.require("vespa_key"), 
+        "VESPA_KEY": CONFIG.require("vespa_key"),
         # "VESPA_SEARCH_LIMIT": "150",  # default
         # "VESPA_SEARCH_MATCHES_PER_DOC": "20", # default
         "VESPA_URL": CONFIG.require("vespa_url"),
@@ -172,11 +171,11 @@ def _create_backend_vpc_connector() -> aws.apprunner.VpcConnector:
     vpc_connector = aws.apprunner.VpcConnector(
         f"{NAME_PREFIX}-vpc-connector",
         vpc_connector_name=vpc_connector_tags["Name"],
-        security_groups=[CONFIG.require("vpc_security_group_backend")],
+        security_groups=[CONFIG.require("vpc_security_group_backend_temp")],
         subnets=[
-            CONFIG.require("vpc_public_subnet_1_id"),
-            CONFIG.require("vpc_public_subnet_2_id"),
-            CONFIG.require("vpc_public_subnet_3_id"),
+            CONFIG.require("vpc_private_subnet_1_id"),
+            CONFIG.require("vpc_private_subnet_2_id"),
+            CONFIG.require("vpc_private_subnet_3_id"),
         ],
         tags=vpc_connector_tags,
     )
@@ -184,7 +183,9 @@ def _create_backend_vpc_connector() -> aws.apprunner.VpcConnector:
     return vpc_connector
 
 
-def _create_backend_auto_scaling_config() -> aws.apprunner.AutoScalingConfigurationVersion:
+def _create_backend_auto_scaling_config() -> (
+    aws.apprunner.AutoScalingConfigurationVersion
+):
     # Create a scaling configuration based on config
     scaling_config = aws.apprunner.AutoScalingConfigurationVersion(
         f"{NAME_PREFIX}-scaling-cfg",
