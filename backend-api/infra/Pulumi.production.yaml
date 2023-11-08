@@ -37,6 +37,12 @@ config:
     secure: AAABADDz0kKvyzC3p3htJoixLZIWQti5PXwCYuRc9LDsh9UHumIlehACGUu5/ADHFeWE0OzTBtcuZg==
   backend:validation_account_id:
     secure: AAABAD0d7WMu3glASGGttMb81C4DYH0PVq8BdRHX7HwWkYmKHznQcTeAAlo=
+  backend:vespa_cert:
+    secure: AAABAJ388Pa1lhYscerurICU4mYgvH1i56CfT8d9zx76dmVfPTkcsncJ
+  backend:vespa_key:
+    secure: AAABAJlEumPpIPf9JfCTwpjWhV4u7k3+Va82mLnEdgFFJtWW30nm4pRi
+  backend:vespa_url:
+    secure: AAABAHTIU0x15JwPwDqVqvS17P2A+l2iV/kjlZjMIsT5utbyfp/G6T4d
   backend:vpc_id:
     secure: AAABAOEhR7mAHS8pxeCjftyam+UDo69ZNL8jFREmQon8Gup0xjSNGN+ard3uKhouj0plcRA=
   backend:vpc_private_subnet_1_id:
