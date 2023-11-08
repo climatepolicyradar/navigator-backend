@@ -53,6 +53,8 @@ config:
     secure: AAABAEmmb0mYd9u17oiDjyNKW+tgefulpVQMMwwIv8m/jUXX/3loO3b0rwqvfMcJKgJZCA79zUo=
   backend:vpc_security_group_backend:
     secure: AAABAEnj99rVMvGy9BzkR+Rse/3+4Pav3jX02ZZUrtwZqN4NbQ8WLsaQnbrzgbeVWxHJsA==
+  backend:vpc_security_group_backend_temp:
+    secure: AAABAL42pKa25n4txNTwj6lDNXJSvnJUVDUyyItk7Q6o3MRjHp8/Nl6hR3A4rfW1tx4Stw==
   backend:vpc_security_group_bastion:
     secure: AAABAJXvHR6rtWeQbckO/gd2OPz72y1LcmhaNKOz4KmRYKrkwlpDFf6imwzxZlOmJRy+cA==
   backend:vpc_security_group_opensearch:
