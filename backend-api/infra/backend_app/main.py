@@ -212,8 +212,8 @@ def create_backend_service() -> aws.apprunner.Service:
         resource_name=f"{NAME_PREFIX}-app",
         service_name=f"{NAME_PREFIX}-app",
         instance_configuration=aws.apprunner.ServiceInstanceConfigurationArgs(
-            cpu="2 vCPU",
-            memory="4 GB",
+            cpu="4 vCPU",
+            memory="8 GB",
             instance_role_arn=_get_apprunner_instance_role().arn,
         ),
         source_configuration=_create_apprunner_config(),
