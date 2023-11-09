@@ -167,11 +167,11 @@ def _create_apprunner_config() -> aws.apprunner.ServiceSourceConfigurationArgs:
 def _create_backend_vpc_connector() -> aws.apprunner.VpcConnector:
     # Create a VPC connector to allow AppRunner instances to access private services
     vpc_connector_tags = dict(DEFAULT_TAGS)
-    vpc_connector_tags["Name"] = f"{NAME_PREFIX}-vpc-connector-temp"
+    vpc_connector_tags["Name"] = f"{NAME_PREFIX}-vpc-connector"
     vpc_connector = aws.apprunner.VpcConnector(
-        f"{NAME_PREFIX}-vpc-connector-temp",
+        f"{NAME_PREFIX}-vpc-connector",
         vpc_connector_name=vpc_connector_tags["Name"],
-        security_groups=[CONFIG.require("vpc_security_group_backend_temp")],
+        security_groups=[CONFIG.require("vpc_security_group_backend")],
         subnets=[
             CONFIG.require("vpc_private_subnet_1_id"),
             CONFIG.require("vpc_private_subnet_2_id"),
