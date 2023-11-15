@@ -13,6 +13,7 @@ config:
   backend:ecr_uri:
     secure: AAABANTxfBqjgN+lHK4XuhfDSeCJqrk/4CnwnJ0WFqdOfUkpACc7Mj0TvAZ5grd0TItaP8pQLbyiuJxPazqf7TBLtPox92PW9JV5cmhnL50flH/52kpcR1L81MfvRw==
   backend:enable_api_docs: "False"
+  backend:indexer_docker_tag: 1.0-beta
   backend:opensearch_password:
     secure: AAABABKd+bWgnBE/3hDl3YoT6S/WJC4FCLSSIgW4PziZGH2DjI/qFZIG4qIXSMYKQGeDc6uZqyG0gZS7xeh2Cw==
   backend:opensearch_url:

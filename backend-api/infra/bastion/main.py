@@ -249,6 +249,7 @@ def create_bastion() -> aws.ec2.Instance:
         rds_username = CONFIG.require("rds_username")
         rds_password = CONFIG.require("rds_password")
         rds_address = CONFIG.require("rds_address")
+        indexer_docker_tag = CONFIG.require("indexer_docker_tag")
         rds_url = (
             f"postgresql://{rds_username}:{rds_password}@{rds_address}:5432/navigator"
         )
@@ -260,7 +261,7 @@ def create_bastion() -> aws.ec2.Instance:
 
         # TODO: configure this properly
         indexer_ecr_uri_base = CONFIG.require("ecr_uri").replace("/navigator-backend", "")
-        indexer_ecr_uri = f"{indexer_ecr_uri_base}/navigator-search-indexer:1-beta"
+        indexer_ecr_uri = f"{indexer_ecr_uri_base}/navigator-search-indexer:{indexer_docker_tag}"
 
         useful_vars = USEFUL_ENV_VARS.format(
             **{
