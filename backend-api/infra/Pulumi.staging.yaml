@@ -17,7 +17,7 @@ config:
   backend:opensearch_password:
     secure: AAABABKd+bWgnBE/3hDl3YoT6S/WJC4FCLSSIgW4PziZGH2DjI/qFZIG4qIXSMYKQGeDc6uZqyG0gZS7xeh2Cw==
   backend:opensearch_url:
-    secure: AAABAEM/6svoSi1u2Q2MOQT4/V+Mk9QjCrZ46k/oeL8bHfM0ox2P5abVu9kDTep3DJgMpqQ0pdKFtBitx2DXUhj++H6elrL4dWx/ejTpvarW4T9fetXC6B1ItIebmHJoy1S5xxIHCA9531Kx1dwaVtyvSEhTIHBzuey61Jo=
+    secure: AAABAJcsWJc8Y0ktJaMFMcFkJvr0ga3lOV9CzppA3GlrdBxqxSsVg+bXtXT1vAqQSHdXBe0ZPIsIu3BxvW/FP6IbO7y7COTPzCywiAdxXqSCBi8N4RdTXVZNslhuQ/HUcy/9/m6L4OGGarzXDfWe28m2DyMgrNvyE/o6u9g=
   backend:opensearch_user:
     secure: AAABADFJvbpwwM1bBi7JeT/oDxrhQm9He3trzs/M0RWNdkUOgkjZ6j24Vg==
   backend:pipeline_s3_bucket:
