@@ -17,7 +17,7 @@ config:
   backend:opensearch_password:
     secure: AAABABKd+bWgnBE/3hDl3YoT6S/WJC4FCLSSIgW4PziZGH2DjI/qFZIG4qIXSMYKQGeDc6uZqyG0gZS7xeh2Cw==
   backend:opensearch_url:
-    secure: AAABAJcsWJc8Y0ktJaMFMcFkJvr0ga3lOV9CzppA3GlrdBxqxSsVg+bXtXT1vAqQSHdXBe0ZPIsIu3BxvW/FP6IbO7y7COTPzCywiAdxXqSCBi8N4RdTXVZNslhuQ/HUcy/9/m6L4OGGarzXDfWe28m2DyMgrNvyE/o6u9g=
+    secure: AAABALZFbMsfeMqm9EAL3EWXNe8GvQ7cJwdVsashQ4BTU24GbiY7qdKgYGE2OzdE96Ac5OxZD9Hg1bEc2mqbLjsCT0CUWr6h1DST7C9ojAkJSPNBd5JP00PbcgGCLMUM9q6iqViy61mMrCgjHChS9KcUdVGmo3uSQhS6Rqw=
   backend:opensearch_user:
     secure: AAABADFJvbpwwM1bBi7JeT/oDxrhQm9He3trzs/M0RWNdkUOgkjZ6j24Vg==
   backend:pipeline_s3_bucket:
@@ -42,7 +42,7 @@ config:
   backend:vespa_key:
     secure: AAABAIoOfDh06DbbRDU0LB6sSbCUiFLGM9MgaAXd7/9SLYqP4GevwDrRznFqlHEOPCrc6YzCaFx3N3l38vTPdx8QEK+tC/nv62293hTF+DUfVDQXNLf9Fai7UOBHw7gPoTCdQF25miaCaEO8ARTYNul3ZyUTqvpy+pvJ+nuVZ4piVXhu41hTUi0S2GZdqnm9O0IrvJV9X+FU28+jWE6ToKfV4suzxL+qbhD7Jy3KwLQlSXb/HxD6uAPDtzsee1kaTzsFGJbah1JY4nnnM7B/EihMi7xJwie5aRnDQ4EINohjUa9Oi8pAuIqobvWHWYF20FoNX+TMKXIy9TT1pY9wE8lemrPxhsEhe1tuVjqg6a2Ca5KKAmhowCPwFEqW6LxVulXK2koctt4nJylnxt0PwvDOT3T7Ab+WoouEf56/1K45l91Qtdq2XlfiPcLUsfuxdz2aQhzgUiWK/XbFKA4ev2oP3IQ=
   backend:vespa_url:
-    secure: AAABALoHNE7nz5TlIdCIWFO3n4aAl74Ja90fUbLI86CjZEy5aZVBuL53yAJsMWtQGeASVOZHujswl22drpaxdFpOB63NFLHPVj5wxg==
+    secure: AAABAO2wRQdNbcivSKD2TKdfwEP1qty0klPySdfIWEThXcK3uiBwNjUB4NBVGaPnLE1pUxYZ5LaETSW3kawaH8GxHG6iTSbzvo8Q6Q==
   backend:vpc_id:
     secure: AAABAD/6a3xTqcSTfOBvqlnw3ZQ/eWA77+77JpLuz9vL4Ge+ZOlcEHh1Cq+yixQM2uwXpRc=
   backend:vpc_private_subnet_1_id:
