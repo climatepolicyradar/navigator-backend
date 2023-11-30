@@ -25,7 +25,7 @@ config:
   backend:rds_address:
     secure: AAABAJkbv+FyMJEixUJDmaU6u2GIaIB24JFs0bN7aohBW+RnU2xRrc+ObH7CgDa3dWW4uemgQfuuYy8g3TJjTUqEQ+oExAS51BYQWIZESV3pBVC6/Xsq9RJmtz3Opn3OVrcdS5QSP0/XabKe
   backend:rds_database:
-    secure: AAABADT7FPb8rva8NxYq7yR1B7SdUwkfL5O5EL3LoJlukrohoN2qh/Nn0bleznGEwLO30Q==
+    secure: AAABABZ5bQaUZ+WEWi3Bbch0VCuXQ9QvLiVEjf2UObkch4r6mpByK6CDfAvUAVNQIHL59w==
   backend:rds_password:
     secure: AAABAI0utCMEjlEWoHHdqLQyyIGxI21geJRqYQo8udy/NYZOA4fk/rpQApOnDD4C3lM0CtFZ4g==
   backend:rds_username:
