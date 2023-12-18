@@ -43,7 +43,7 @@ config:
   backend:vespa_key:
     secure: AAABAJlEumPpIPf9JfCTwpjWhV4u7k3+Va82mLnEdgFFJtWW30nm4pRi
   backend:vespa_url:
-    secure: AAABAJHUB4wXoUe482+PqEep5s6I/pvEqjzHXh862Ehcmx+x8taWsjLF5sYRYaJ/slWLCtA+c6vJBrhWwLqg22IMgW+dc6ReMWZ86w==
+    secure: AAABANuuSlYZSpxnj9c8XRTN0M/tGgBHgGKnI/izwEkU9ZfCtnKPbwpmXENCJgCQuiWumCVQ3EwlxJ7JlFxVkpXJi8rwlyJPDu11Mw==
   backend:vpc_id:
     secure: AAABAOEhR7mAHS8pxeCjftyam+UDo69ZNL8jFREmQon8Gup0xjSNGN+ard3uKhouj0plcRA=
   backend:vpc_private_subnet_1_id:
