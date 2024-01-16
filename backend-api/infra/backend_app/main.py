@@ -133,7 +133,7 @@ def _create_backend_environment() -> dict[str, str]:
         "VESPA_URL": CONFIG.require("vespa_url"),
         "AWS_REGION": "eu-west-1",
         "DEVELOPMENT_MODE": "False",
-        "DOC_CACHE_BUCKET": CONFIG.require("document_cache_bucket"),
+        "DOCUMENT_CACHE_BUCKET": CONFIG.require("document_cache_bucket"),
         "INGEST_CYCLE_START": CONFIG.require("ingest_cycle_start"),
     }
 
