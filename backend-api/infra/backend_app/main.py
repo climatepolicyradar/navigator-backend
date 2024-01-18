@@ -13,6 +13,11 @@ _S3_ACCESS_POLICY = {
             "Resource": f"arn:aws:s3:::{CONFIG.require('pipeline_s3_bucket')}/*",
             "Effect": "Allow",
         },
+        {
+            "Action": ["s3:PutObject"],
+            "Resource": f"arn:aws:s3:::{CONFIG.require('document_cache_bucket')}/*",
+            "Effect": "Allow",
+        },
     ],
 }
 _ECR_ACCESS_POLICY = {
