@@ -14,7 +14,7 @@ _S3_ACCESS_POLICY = {
             "Effect": "Allow",
         },
         {
-            "Action": ["s3:PutObject"],
+            "Action": ["s3:PutObject", "s3:GetObject"],
             "Resource": f"arn:aws:s3:::{CONFIG.require('document_cache_bucket')}/*",
             "Effect": "Allow",
         },
