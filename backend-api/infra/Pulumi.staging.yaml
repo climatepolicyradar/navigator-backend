@@ -17,7 +17,7 @@ config:
   backend:enable_api_docs: "False"
   backend:indexer_docker_tag: 1.0-beta
   backend:ingest_cycle_start:
-    secure: AAABAD2X2PdcXOIkD5Mh6HU4enWuRB2zIsqhrhbEaQyw7IM5ou7U8Ta7
+    secure: AAABANDz1Xm2UMfT+6If1ulZiD139kZ9WbefLkGfc8uN85jUSdpbMYC8
   backend:opensearch_password:
     secure: AAABABKd+bWgnBE/3hDl3YoT6S/WJC4FCLSSIgW4PziZGH2DjI/qFZIG4qIXSMYKQGeDc6uZqyG0gZS7xeh2Cw==
   backend:opensearch_url:
