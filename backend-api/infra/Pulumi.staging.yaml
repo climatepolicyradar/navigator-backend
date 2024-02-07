@@ -9,7 +9,7 @@ config:
     secure: AAABAKOo/DxmoUIaoUSjiT0vCo1dUgw6Y5A2UbLI450bK2wdvYcyfoKzlJfwatjZhKhNXBC2CKVXOo8f2O1xzT1HkUo=
   backend:cdn_domain:
     secure: AAABAF16aYpom8Na+k0DhFXd1zqeyt2X8s1zbWr2/Zk99WWNR9xsgIaH1DD8N/DQhQMlnjIII7/iMsfKwH0=
-  backend:docker_tag: 1.4.26-beta
+  backend:docker_tag: 1.4.27-beta
   backend:document_cache_bucket:
     secure: AAABADBLMbsKxtL18ADYLLi2AYUz6EGA+X5pqubH31JKr3M/bzL6xvqe+t/0tGU/ihuzDyZ/pooqaw==
   backend:ecr_uri:
