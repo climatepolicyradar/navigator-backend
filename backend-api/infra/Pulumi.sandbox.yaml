@@ -15,6 +15,7 @@ config:
   backend:ecr_uri:
     secure: AAABAP6JE9e3JKIBI7mXrMQapw+lERXzcRlZUSeyDsyY/b6m/FD5wJ4HqD+IIviLC+mmnuQN6LCyM2UMy9+ut6bLk86Ayu+qpj84EJu1SlhkTNwr79kz2v7qWgtKLg==
   backend:enable_api_docs: "False"
+  backend:indexer_docker_tag: 1.0-beta
   backend:ingest_cycle_start:
     secure: AAABALjyAZPDhkfZwklg3bIp2XxhthgeSIaU2EHQSw44QoXsJ1rwt372
   backend:opensearch_password:
@@ -40,6 +41,9 @@ config:
     secure: AAABAFVNv6FdRGuCxb8oHLvw/dUSX4jMXEQrGUMbtS4dUxxVwf2MnUMArfZJRg==
   backend:validation_account_id:
     secure: AAABAGhz2ElNulZ0dL5/qRlaK69jQzA+riDbzlqTU4RtZrKJ//wfQwisz7U=
+  backend:vespa_cert: NOT_SET
+  backend:vespa_key: NOT_SET
+  backend:vespa_url: NOT_SET
   backend:vpc_id:
     secure: AAABAIl3SdG+lw77RhQEbIvq3SF7AXayddu//Tb+2GBljtonQtdDB0Nk1T597S8eBQ2Czng=
   backend:vpc_private_subnet_1_id:
