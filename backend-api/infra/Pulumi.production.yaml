@@ -47,7 +47,7 @@ config:
   backend:vespa_key:
     secure: AAABALBuQPq3bJkalEZfahfAcSbUn7kZ4gdL/dpsiHpD95uTexSVsaE6k8CYJZItrf6IDpEa5dxbnkFOnJjmzcwmX/Ctd1C1RH9ysUXKaeixicwPe6E3xhtzmPsuIkqkXBTUaL84jxeoBstZRsB8x6Rd6KG+vRzK7ngaHE64aNzjGce3af+QvUEnmrrDl7IJ23oQhF33T7n2tHerZSxizfMpago4WMxrAdyDgiw+vUaogZBM6gIX2iadU8fJxyarc2BERzGBnGGmguOaSC/KhLmsHpugX6YYMjaeWA0PieJW2Demwa1hmvaMi1MefA52MqDu0hSCTKLNYyAatiHJ/+T+7F8SbBrSzCMkQ/HXP3RgnNJkYuzJgwIy85VOCL+GQJKazIBzm7V8vY/rw8KD3HLF+dAQACALzF+aduigkU0Tg1LSngOq6UpD0AnlOZ9nSW+JukxCmxmK2B4Y7o1D4G71ZWU=
   backend:vespa_url:
-    secure: AAABAGMRUYJCXcmDtN8nidQWe0XeAm2zB9qAPtziVtLswUkjbrW6N0nOjVnXPMK6o2DFwFV7U6XUNhVCdNyJd3FpFcmtsBOnhEeb6g==
+    secure: AAABAKY4TVdnxTxKgpWnOZQukeXt0SaZMByl5cvqTukbb0NRw60WNPyx+nG1Y+WNCyUwMdlU026Z/zm2FcGb3CWF/cPdbBRFq0GtHg==
   backend:vpc_id:
     secure: AAABAOEhR7mAHS8pxeCjftyam+UDo69ZNL8jFREmQon8Gup0xjSNGN+ard3uKhouj0plcRA=
   backend:vpc_private_subnet_1_id:
