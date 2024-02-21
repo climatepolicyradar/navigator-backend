@@ -9,7 +9,7 @@ config:
     secure: AAABALXiRqB+42P7qzNHrQZ4S04/6RThMle+P0QFsPxeSHW4e6juH4x7Gd6zVrcgLLQsp42iI9iiaOsxtS/GqBQbajs=
   backend:cdn_domain:
     secure: AAABABob+soIsk6NeJY5jbURn8uPKt6LdO3mBYTfqMB1uv4L6jEQUsoKsi7UQVCPKYDKSm4Cmf+9Uw==
-  backend:docker_tag: 1.4.28-beta
+  backend:docker_tag: 1.4.29-beta
   backend:document_cache_bucket:
     secure: AAABAFJjpSwRJqa7ZxJ1pEGCSmukmwTYYXXY6Te9qU9XTHsrS63k7tsWJqPO3v9UstQmkUBb4viwVbL5jA==
   backend:ecr_uri:
@@ -17,7 +17,7 @@ config:
   backend:enable_api_docs: "False"
   backend:indexer_docker_tag: 1.0-beta
   backend:ingest_cycle_start:
-    secure: AAABACfl0W9SXdxNF2H6bjAybD9SWItH1TaiNzuc/AkJEdWZpO9ohZXX
+    secure: AAABAKZhTetkoONM3x6LSD9jUkdBe1fUxKadkc5ffQT4hdY3I/YRMVhe
   backend:opensearch_password:
     secure: AAABAMH5FCXD4WQLvAkp9dKiQd6tbi+M7wtYG69gTXGsY2lq7mZpgosz2QlPBQBXOyXvjCglfqGM/O0=
   backend:opensearch_url:
