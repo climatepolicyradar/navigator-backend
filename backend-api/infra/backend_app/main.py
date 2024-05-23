@@ -9,7 +9,7 @@ _S3_ACCESS_POLICY = {
     "Version": "2012-10-17",
     "Statement": [
         {
-            "Action": ["s3:PutObject"],
+            "Action": ["s3:PutObject", "s3:ListBucket"],
             "Resource": f"arn:aws:s3:::{CONFIG.require('pipeline_s3_bucket')}/*",
             "Effect": "Allow",
         },
