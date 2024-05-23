@@ -9,14 +9,12 @@ config:
     secure: AAABAKOo/DxmoUIaoUSjiT0vCo1dUgw6Y5A2UbLI450bK2wdvYcyfoKzlJfwatjZhKhNXBC2CKVXOo8f2O1xzT1HkUo=
   backend:cdn_domain:
     secure: AAABAF16aYpom8Na+k0DhFXd1zqeyt2X8s1zbWr2/Zk99WWNR9xsgIaH1DD8N/DQhQMlnjIII7/iMsfKwH0=
-  backend:docker_tag: 1.12.2-beta
+  backend:docker_tag: 1.12.4-beta
   backend:document_cache_bucket:
     secure: AAABADBLMbsKxtL18ADYLLi2AYUz6EGA+X5pqubH31JKr3M/bzL6xvqe+t/0tGU/ihuzDyZ/pooqaw==
   backend:ecr_uri:
     secure: AAABANTxfBqjgN+lHK4XuhfDSeCJqrk/4CnwnJ0WFqdOfUkpACc7Mj0TvAZ5grd0TItaP8pQLbyiuJxPazqf7TBLtPox92PW9JV5cmhnL50flH/52kpcR1L81MfvRw==
   backend:enable_api_docs: "true"
-  backend:ingest_cycle_start:
-    secure: AAABAMj8N20kiLcBeF7E5ywmYdUtaHn2EiM7nZoQeRFKZ3wjr5mw4a8J
   backend:pipeline_s3_bucket:
     secure: AAABAMtnHThU06R3ExG7S3mAo6Cm0Ovtwf8b1iAjhm3zh6mk4XuVT/YXOZOK+yj0dLGnqHplmLfAOC1Non6o
   backend:rds_address:
