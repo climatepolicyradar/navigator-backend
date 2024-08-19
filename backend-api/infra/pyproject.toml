@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Pulumi infra definition for bastion PoC"
 authors = ["CPR tech <tech@climatepolicyradar.org>"]
 repository = "https://github.com/climatepolicyradar/navigator-infra"
-license = "BSD-3-Clause"
+license = {text = "Apache License (2.0)"}
 
 [tool.poetry.dependencies]
 python = "^3.9"
