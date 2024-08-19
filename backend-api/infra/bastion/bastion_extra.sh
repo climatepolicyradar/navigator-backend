@@ -1,25 +1,24 @@
 #!/bin/bash
 
 function write_error {
-  echo "$*" >&2
+	echo "$*" >&2
 }
 
 function retry {
-  local n=1
-  local max=5
-  local delay=20
-  while [ "$n" -le "$max" ]; do
-    "$@" && break
-    if [[ $n -eq $max ]]; then
-        write_error "The command '$*' has failed after $n attempts."
-    else
-        echo "Command '$*' failed on attempt $n/$max."
-        sleep $delay;
-    fi
-    ((n++))
-  done
+	local n=1
+	local max=5
+	local delay=20
+	while [ "$n" -le "$max" ]; do
+		"$@" && break
+		if [[ $n -eq $max ]]; then
+			write_error "The command '$*' has failed after $n attempts."
+		else
+			echo "Command '$*' failed on attempt $n/$max."
+			sleep $delay
+		fi
+		((n++))
+	done
 }
-
 
 # Configure SSM User (we need to manually add the ssm-user)
 adduser -m ssm-user

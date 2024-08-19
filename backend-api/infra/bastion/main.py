@@ -3,8 +3,7 @@ import pathlib
 
 import pulumi
 import pulumi_aws as aws
-
-from util.naming import AMAZON_OWNER_ID, NAME_PREFIX, DEFAULT_TAGS
+from util.naming import AMAZON_OWNER_ID, DEFAULT_TAGS, NAME_PREFIX
 
 USEFUL_ENV_VARS = """# DO NOT EDIT: WILL BE DESTROYED ON REDEPLOY
 #
@@ -151,7 +150,6 @@ def _get_instance_profile_for_bastion() -> aws.iam.InstanceProfile:
         policy_arn=ecr_access_policy.arn,
     )
 
-
     return aws.iam.InstanceProfile(
         "bastion-instance-profile",
         role=instance_profile_role.name,
@@ -185,7 +183,7 @@ def create_bastion() -> aws.ec2.Instance:
                 "rds_url": rds_url,
             }
         )
-        user_data += (f"cat > /home/ssm-user/BASTION-ENV<< EOF\n{useful_vars}\nEOF\n\n")
+        user_data += f"cat > /home/ssm-user/BASTION-ENV<< EOF\n{useful_vars}\nEOF\n\n"
 
         indexer_env = INDEXER_ENV.format(
             **{
@@ -193,7 +191,7 @@ def create_bastion() -> aws.ec2.Instance:
                 "pipeline_bucket": pipeline_bucket,
             }
         )
-        user_data += (f"cat > /home/ssm-user/INDEXER-ENV<< EOF\n{indexer_env}\nEOF\n\n")
+        user_data += f"cat > /home/ssm-user/INDEXER-ENV<< EOF\n{indexer_env}\nEOF\n\n"
 
         if environment == "PRODUCTION":
             # Red
@@ -202,12 +200,9 @@ def create_bastion() -> aws.ec2.Instance:
             # Green
             colour = "\033[92m"
         bashrc_extra = BASHRC_EXTRA.format(
-            **{
-                "environment": environment,
-                "colour": colour
-            }
+            **{"environment": environment, "colour": colour}
         )
-        user_data += (f"cat >> /home/ssm-user/.bashrc<< EOF\n{bashrc_extra}\nEOF\n\n")
+        user_data += f"cat >> /home/ssm-user/.bashrc<< EOF\n{bashrc_extra}\nEOF\n\n"
 
         user_data += "chmod +x /home/ssm-user/bin/populate-index\n"
         user_data += "chown -R ssm-user:ssm-user /home/ssm-user\n"
