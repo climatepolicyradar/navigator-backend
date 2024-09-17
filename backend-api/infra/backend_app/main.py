@@ -2,7 +2,8 @@ import json
 
 import pulumi
 import pulumi_aws as aws
-from util.naming import DEFAULT_TAGS, NAME_PREFIX
+
+from backend.util.naming import DEFAULT_TAGS, NAME_PREFIX
 
 CONFIG = pulumi.config.Config()
 _S3_ACCESS_POLICY = {
@@ -124,6 +125,7 @@ def _create_backend_environment() -> dict[str, str]:
         "SUPERUSER_EMAIL": CONFIG.require("superuser_email"),
         "SUPERUSER_PASSWORD": CONFIG.require("superuser_password"),
         "SECRET_KEY": CONFIG.require("backend_secret_key"),
+        "TOKEN_SECRET_KEY": CONFIG.require("backend_token_secret_key"),
         "CDN_DOMAIN": CONFIG.require("cdn_domain"),
         "PIPELINE_BUCKET": CONFIG.require("pipeline_s3_bucket"),
         "PUBLIC_APP_URL": f"https://{app_domain}",
@@ -142,7 +144,6 @@ def _create_backend_environment() -> dict[str, str]:
 
 def _create_apprunner_config() -> aws.apprunner.ServiceSourceConfigurationArgs:
     # Create the main config for the backend AppRunner service
-    account_id = aws.get_caller_identity().account_id
     image_identifier = f"{CONFIG.require('ecr_uri')}:{CONFIG.require('docker_tag')}"
     env = _create_backend_environment()
 

@@ -7,6 +7,8 @@ config:
   backend:apprunner_backend_min_instance_count: "1"
   backend:backend_secret_key:
     secure: AAABAH1ulQEOoFT1/hT73pt3bxZybgDgsm7nVInMobMPgeyrj02e9fNV9MSBxWTJlzaRxGbnAqdg6xogxW7v3V18YhI=
+  backend:backend_token_secret_key:
+    secure: AAABAC5y/k+Zm/NLz/bW8TX7Ezt2tK8gZE+S4XQdkLFy0wrg9Ed4IQwotVEDLFTbI9brxOW0Ek0b+Ejx+SXf1U9mZ69Ne35/3HiZrOvZT6uFy+U4jM0NVXulUDzUtayq
   backend:cdn_domain:
     secure: AAABAC+wjVrpg7yGyqexg+GNq8k/GZQ9vWj6UE5oyPIe2m5X4gj607Omay6QsHchJLjfWlUtVJvx5f/sw7xqgtRE
   backend:docker_tag: 1.14.16-beta
