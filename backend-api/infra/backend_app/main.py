@@ -134,6 +134,7 @@ def _create_backend_environment() -> dict[str, str]:
         # "VESPA_SEARCH_LIMIT": "150",  # default
         # "VESPA_SEARCH_MATCHES_PER_DOC": "20", # default
         "VESPA_URL": CONFIG.require("vespa_url"),
+        "VESPA_SECRETS_LOCATION": "/secrets",
         "AWS_REGION": "eu-west-1",
         "DEVELOPMENT_MODE": "False",
         "DOCUMENT_CACHE_BUCKET": CONFIG.require("document_cache_bucket"),
