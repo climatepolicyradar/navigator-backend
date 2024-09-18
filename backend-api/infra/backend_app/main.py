@@ -3,7 +3,7 @@ import json
 import pulumi
 import pulumi_aws as aws
 
-from backend.util.naming import DEFAULT_TAGS, NAME_PREFIX
+from util.naming import DEFAULT_TAGS, NAME_PREFIX
 
 CONFIG = pulumi.config.Config()
 _S3_ACCESS_POLICY = {

@@ -2,5 +2,3 @@ name: backend
 description: Backend & integration with static infra for CPR
 runtime:
   name: python
-  options:
-    virtualenv: venv

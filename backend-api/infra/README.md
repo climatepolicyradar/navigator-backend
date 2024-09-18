@@ -6,10 +6,14 @@
 
 To perform an initial deployment, run the following commands to setup the developer environment:
 
-            python3 -m venv venv
-            venv\Scripts\activate
-            pip3 install -r requirements.txt
+```bash
+    poetry install
+```
 
 To check whether this has been successful run the following command:
 
-            pulumi preview
+```bash
+    pulumi preview
+```
+
+See [higher level docs](.././docs) for authentication & deployment workflow
