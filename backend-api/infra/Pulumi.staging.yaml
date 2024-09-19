@@ -11,7 +11,7 @@ config:
     secure: AAABACgVwK8hgqeSiH1gkCrMs7nfsA0cx5Su1gXFxVrzhf7bDMQvLUYeztZODQXgT9TVMCqYt51DVSZxppTI/ak76+ZmRba75fZ53yb2LGI3Gr4jhXuzxw0yE4V3DmJR
   backend:cdn_domain:
     secure: AAABAF16aYpom8Na+k0DhFXd1zqeyt2X8s1zbWr2/Zk99WWNR9xsgIaH1DD8N/DQhQMlnjIII7/iMsfKwH0=
-  backend:docker_tag: 1.16.0-beta
+  backend:docker_tag: 1.16.2-beta
   backend:document_cache_bucket:
     secure: AAABADBLMbsKxtL18ADYLLi2AYUz6EGA+X5pqubH31JKr3M/bzL6xvqe+t/0tGU/ihuzDyZ/pooqaw==
   backend:ecr_uri:
