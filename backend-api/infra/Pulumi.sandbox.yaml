@@ -11,7 +11,6 @@ config:
     secure: AAABAC5y/k+Zm/NLz/bW8TX7Ezt2tK8gZE+S4XQdkLFy0wrg9Ed4IQwotVEDLFTbI9brxOW0Ek0b+Ejx+SXf1U9mZ69Ne35/3HiZrOvZT6uFy+U4jM0NVXulUDzUtayq
   backend:cdn_domain:
     secure: AAABAC+wjVrpg7yGyqexg+GNq8k/GZQ9vWj6UE5oyPIe2m5X4gj607Omay6QsHchJLjfWlUtVJvx5f/sw7xqgtRE
-  backend:docker_tag: 1.14.16-beta
   backend:document_cache_bucket:
     secure: AAABAN/sK/UN18t30w1MDRN/xZEFZ5605JOQWhpcbF2YP5NA59CmVHONvIIEUe63y3Gi3+SjUqgm3g==
   backend:ecr_uri:
@@ -59,3 +58,5 @@ config:
     secure: AAABAE5AgGzE6Hl8vM5FN50sHZw+iWeII/Yze+KadOMq8BioKOq2m1BStzz4wu+QkPwUWw==
   backend:vpc_security_group_rds:
     secure: AAABAHbJaKL9PNJtYBWpYxViXdJM0WN9cFa9ABuj0QIH/L5J21jE2+8kVu/dQSjcOqAJjw==
+environment:
+  - backend/sandbox
