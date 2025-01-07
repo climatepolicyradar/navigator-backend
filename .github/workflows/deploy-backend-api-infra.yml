@@ -32,6 +32,9 @@ jobs:
     environment: ${{ github.event.inputs.environment }}
     name: Deploy ${{ github.event.inputs.environment }}
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - name: configure aws credentials
@@ -40,6 +43,10 @@ jobs:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/navigator-infra-github-actions
           role-session-name: GitHub_to_AWS_via_FederatedOIDC
           aws-region: ${{ env.AWS_REGION }}
+      - name: Install poetry
+        run: pipx install poetry==1.8.3
+      - name: Poetry install
+        run: poetry install
       - name: Install pulumi
         uses: pulumi/actions@v6
         with:
@@ -47,10 +54,9 @@ jobs:
         env:
           PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
       - name: Update pulumi docker_tag
-        working-directory: backend
         run: |
-          pulumi stack select climatepolicyradar/${{ github.event.inputs.stack }}
-          pulumi env set climatepolicyradar/${{ github.event.inputs.stack }} docker_tag ${{ github.event.inputs.docker-tag }}
-          pulumi up --yes
+          poetry run pulumi stack select climatepolicyradar/${{ github.event.inputs.stack }}
+          poetry run pulumi env set climatepolicyradar/${{ github.event.inputs.stack }} docker_tag ${{ github.event.inputs.docker-tag }}
+          poetry run pulumi up --yes
         env:
           PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}

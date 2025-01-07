@@ -9,21 +9,18 @@ developer environment:
 
 ```bash
     poetry install
-```
-
-You can now either run pulumi from the poetry `virtualenv`:
-
-```bash
-    poetry shell
-    pulumi preview
-```
-
-or via the run command:
-
-```bash
+    poetry run pulumi stack select staging
     poetry run pulumi preview
 ```
 
-[More about using Poetry's virtual environment here](https://python-poetry.org/docs/basic-usage/#using-your-virtual-environment).
+If you are using multiple AWS profiles locally, you can use the `AWS_PROFILE`
+environment variable to select the profile you want to use.
+
+Pulumi will use your `default` AWS profile if you don't set the `AWS_PROFILE`
+environment variable.
+
+```bash
+    AWS_PROFILE=staging poetry run pulumi up
+```
 
 See [higher level docs](.././docs) for authentication & deployment workflow
