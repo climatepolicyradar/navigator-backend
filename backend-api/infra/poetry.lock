@@ -173,6 +173,17 @@ pep8test = ["flake8", "pep8-naming"]
 test = ["hypothesis", "pretend", "pytest"]
 
 [[package]]
+name = "pip"
+version = "24.3.1"
+description = "The PyPA recommended tool for installing Python packages."
+optional = false
+python-versions = ">=3.8"
+files = [
+    {file = "pip-24.3.1-py3-none-any.whl", hash = "sha256:3790624780082365f47549d032f3770eeb2b1e8bd1f7b2e02dace1afa361b4ed"},
+    {file = "pip-24.3.1.tar.gz", hash = "sha256:ebcb60557f2aefabc2e0f918751cd24ea0d56d8ec5445fe1807f1d2109660b99"},
+]
+
+[[package]]
 name = "protobuf"
 version = "4.25.5"
 description = ""
@@ -194,18 +205,19 @@ files = [
 
 [[package]]
 name = "pulumi"
-version = "3.144.1"
+version = "3.145.0"
 description = "Pulumi's Python SDK"
 optional = false
-python-versions = ">=3.8"
+python-versions = ">=3.9"
 files = [
-    {file = "pulumi-3.144.1-py3-none-any.whl", hash = "sha256:42a7c66d81000874e0ec44bfaacfe56a0dbf5cc0060014b10d064e0bc01580f7"},
+    {file = "pulumi-3.145.0-py3-none-any.whl", hash = "sha256:5ef1e73e8c07fd25fcfa2e5a68d03e84141d23e584153915c328ec1de6f14611"},
 ]
 
 [package.dependencies]
 debugpy = ">=1.8.7,<1.9.0"
 dill = ">=0.3,<1.0"
 grpcio = ">=1.66.2,<1.67.0"
+pip = ">=24.3.1,<24.4.0"
 protobuf = ">=4.21,<5.0"
 pyyaml = ">=6.0,<7.0"
 semver = ">=2.13,<3.0"
@@ -326,4 +338,4 @@ files = [
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.10,<=3.13"
-content-hash = "bdb356092fcd07cb9866f81407a211b89a7388918984dffda515344f6e18f837"
+content-hash = "f8bf43ffa20fb1dce28ecc9079e0cba794ccbc3128410ef476a1de61c94aa029"
