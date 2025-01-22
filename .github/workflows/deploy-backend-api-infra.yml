@@ -30,7 +30,7 @@ permissions:
 jobs:
   deploy:
     environment: ${{ github.event.inputs.environment }}
-    name: Deploy ${{ github.event.inputs.environment }}
+    name: Deploy ${{ github.event.inputs.environment }} [${{ github.event.inputs.stack }}@${{ github.event.inputs.docker-tag }}]
     runs-on: ubuntu-latest
     defaults:
       run:
