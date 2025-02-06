@@ -13,3 +13,5 @@ CONFIG = pulumi.Config()
 
 bastion = create_bastion()
 backend_service = create_backend_service()
+
+pulumi.export("apprunner_service_url", backend_service.service_url)
