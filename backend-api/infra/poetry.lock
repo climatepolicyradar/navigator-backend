@@ -205,12 +205,12 @@ files = [
 
 [[package]]
 name = "pulumi"
-version = "3.149.0"
+version = "3.150.0"
 description = "Pulumi's Python SDK"
 optional = false
 python-versions = ">=3.9"
 files = [
-    {file = "pulumi-3.149.0-py3-none-any.whl", hash = "sha256:1a8151516b1a5a9fee3e843dea3661387fe58835897f9d89d79c2453c7c3c07a"},
+    {file = "pulumi-3.150.0-py3-none-any.whl", hash = "sha256:16e5877a783da33223915cc67d14c8d6d8ed6e1aa2755288d9d4fcbb44a6e6aa"},
 ]
 
 [package.dependencies]
@@ -338,4 +338,4 @@ files = [
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.10,<=3.13"
-content-hash = "c7bec5922611745462ca4e9b5e468d81751af0db795fa9a9fabb5d7f3917eb5d"
+content-hash = "96e0741cf32b22bb675ffd6acef63d5c2b44a9276b0ef17b4999803ccaab7f16"
