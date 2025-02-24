@@ -205,12 +205,12 @@ files = [
 
 [[package]]
 name = "pulumi"
-version = "3.150.0"
+version = "3.152.0"
 description = "Pulumi's Python SDK"
 optional = false
 python-versions = ">=3.9"
 files = [
-    {file = "pulumi-3.150.0-py3-none-any.whl", hash = "sha256:16e5877a783da33223915cc67d14c8d6d8ed6e1aa2755288d9d4fcbb44a6e6aa"},
+    {file = "pulumi-3.152.0-py3-none-any.whl", hash = "sha256:3dcb5eeb3d4d3dd966ce4d069f12fdc1c3b4e0b340cc4bf6d59dfa0720c03fb0"},
 ]
 
 [package.dependencies]
@@ -225,13 +225,13 @@ six = ">=1.12,<2.0"
 
 [[package]]
 name = "pulumi-aws"
-version = "6.68.0"
+version = "6.69.0"
 description = "A Pulumi package for creating and managing Amazon Web Services (AWS) cloud resources."
 optional = false
 python-versions = ">=3.9"
 files = [
-    {file = "pulumi_aws-6.68.0-py3-none-any.whl", hash = "sha256:997ec76158e2d4b5c483ae0c60551496c39d7f29ad23def380eeb41c8600cb61"},
-    {file = "pulumi_aws-6.68.0.tar.gz", hash = "sha256:3a5fff0392ee653f0a542ed108565ccedf6678d47b8e18ea87919de2a13dba9f"},
+    {file = "pulumi_aws-6.69.0-py3-none-any.whl", hash = "sha256:a9d9d2e7b78405de3cf1e2bddce4c2b7de20734b3223bbab1452fa1faa487dab"},
+    {file = "pulumi_aws-6.69.0.tar.gz", hash = "sha256:91d59aecc3ea17c2bf10b52fe3ba034c7e9da961d9e3c5410f295426f5f8183a"},
 ]
 
 [package.dependencies]
@@ -338,4 +338,4 @@ files = [
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.10,<=3.13"
-content-hash = "96e0741cf32b22bb675ffd6acef63d5c2b44a9276b0ef17b4999803ccaab7f16"
+content-hash = "c5536d8a51bf24922f833045c633ade6e1f8aabb1217c2a2d8ae014e47e70e77"
