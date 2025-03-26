@@ -1,20 +1,8 @@
-[tool.poetry]
+[project]
 name = "backend"
-version = "0.1.0"
-description = "Pulumi infra definition for backend app and bastion"
-authors = ["CPR tech <tech@climatepolicyradar.org>"]
-repository = "https://github.com/climatepolicyradar/navigator-infra"
-license = "Apache-2.0"
-package-mode = false
-
-[tool.poetry.dependencies]
-python = "^3.10,<=3.13"
-pulumi = "^3.152.0"
-pulumi-aws = "^6.69.0"
-
-[build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["pulumi", "pulumi-aws"]
 
 [tool.pytest.ini_options]
 addopts = "-p no:cacheprovider"

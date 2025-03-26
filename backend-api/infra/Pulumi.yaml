@@ -3,4 +3,5 @@ description: Backend & integration with static infra for CPR
 runtime:
   name: python
   options:
-    toolchain: poetry
+    toolchain: uv
+    virtualenv: ../.venv
