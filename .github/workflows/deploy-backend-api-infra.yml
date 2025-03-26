@@ -49,6 +49,12 @@ jobs:
           stack-name: climatepolicyradar/${{ github.event.inputs.stack }}
         env:
           PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+      - name: Install dependencies
+        working-directory: frontend
+        run: |
+          pipx install rust-just
+          pipx install uv
+          uv sync
       - name: Update pulumi docker_tag
         run: |
           pulumi stack select climatepolicyradar/${{ github.event.inputs.stack }}
