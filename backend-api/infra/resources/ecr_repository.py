@@ -1,6 +1,5 @@
 """Component resource for ECR repository creation."""
 
-import json
 from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
@@ -185,6 +184,8 @@ class ECRRepository(pulumi.ComponentResource):
         return aws.ecr.RepositoryPolicy(
             f"{self._name}-policy",
             repository=self.repository.name,
-            policy=json.dumps(self._get_ecr_repo_policy(config.principal_service)),
+            policy=pulumi.Output.json_dumps(
+                self._get_ecr_repo_policy(config.principal_service)
+            ),
             opts=resource_opts,
         )
