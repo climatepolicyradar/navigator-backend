@@ -2,7 +2,6 @@ import json
 
 import pulumi
 import pulumi_aws as aws
-
 from util.naming import DEFAULT_TAGS, NAME_PREFIX
 
 CONFIG = pulumi.config.Config()
@@ -138,6 +137,7 @@ def _create_backend_environment() -> dict[str, str]:
         "AWS_REGION": "eu-west-1",
         "DEVELOPMENT_MODE": "False",
         "DOCUMENT_CACHE_BUCKET": CONFIG.require("document_cache_bucket"),
+        "ENV": pulumi.get_stack(),
     }
 
     return environment
