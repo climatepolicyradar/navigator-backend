@@ -2,10 +2,12 @@
 
 import json
 from dataclasses import dataclass
-from typing import Dict, Optional
+from typing import Dict, Optional, cast
 
 import pulumi  # type: ignore
 import pulumi_aws as aws  # type: ignore
+
+from resources.util import tag_name
 
 
 @dataclass
@@ -99,7 +101,7 @@ class AppRunnerService(pulumi.ComponentResource):
 
         project = pulumi.get_project()
         self._name = name
-        self._name_prefix = self._get_name_prefix()
+        self._name_prefix = tag_name()
         self._opts = self._merge_opts(opts)
 
         # Set default tags
@@ -130,24 +132,6 @@ class AppRunnerService(pulumi.ComponentResource):
             }
         )
 
-    def _get_name_prefix(self) -> str:
-        """Create the default tag string to be used for any resource."""
-        if not self._name.startswith("Navigator-") or self._name.endswith("-app"):
-            return self._name
-
-        project = pulumi.get_project()
-        match project:
-            case "frontend":
-                return self._name.split("Navigator-")[-1]
-            case "admin-frontend":
-                return self._name.split("-app")[0]
-            case "admin-backend":
-                return self._name.split("-app")[0]
-            case "backend":
-                return self._name.split("-app")[0]
-            case _:
-                return self._name.split("-app")[0]
-
     def _get_auto_scaling_config_arn(
         self, config: AppRunnerConfig, auto_scaling_config_arn: Optional[str]
     ) -> str:
@@ -159,7 +143,7 @@ class AppRunnerService(pulumi.ComponentResource):
         if auto_scaling_config_arn is None:
             # Create new scaling config for CPR frontends
             scaling_config = self._create_scaling_config(config)
-            return str(scaling_config.arn)
+            return cast(str, scaling_config.arn)
         else:
             # Custom apps use existing frontend scaling config
             return auto_scaling_config_arn
