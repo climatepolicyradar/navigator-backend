@@ -217,8 +217,8 @@ class AppRunnerService(pulumi.ComponentResource):
         )
 
         return aws.apprunner.Service(
-            resource_name=f"{self._name}-apprunner",
-            service_name=self._name,
+            resource_name=f"{self._name_prefix}-apprunner",
+            service_name=self._name_prefix,
             instance_configuration=aws.apprunner.ServiceInstanceConfigurationArgs(
                 cpu=config.cpu, memory=config.memory
             ),
