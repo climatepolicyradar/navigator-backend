@@ -206,13 +206,15 @@ class AppRunnerService(pulumi.ComponentResource):
         """Create AppRunner service."""
         # Create provider for the specific region
         provider = aws.Provider(
-            f"{self._name_prefix}-app-runner-provider",
+            f"{self._name}-app-runner-provider",
             region=config.region,
         )
 
         # Set resource options with the provider
         resource_opts = pulumi.ResourceOptions.merge(
-            pulumi.ResourceOptions(provider=provider),
+            pulumi.ResourceOptions(
+                provider=provider,
+            ),
             self._opts,
         )
 
