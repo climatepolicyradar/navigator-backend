@@ -12,7 +12,7 @@ import pulumi_aws as aws  # type: ignore
 def parse_hostname(hostname_url: str) -> Tuple[str, str]:
     """Parse a hostname URL into domain and subdomain.
 
-    :param hostname_url: Full hostname URL (e.g. https://ccc.dev.climatepolicyradar.org/)
+    :param hostname_url: Full hostname URL (e.g. https://ccc.staging.climatepolicyradar.org/)
     :type hostname_url: str
     :return: Tuple of (domain_name, subdomain)
     :rtype: Tuple[str, str]
