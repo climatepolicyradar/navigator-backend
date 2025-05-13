@@ -2,10 +2,37 @@ import os
 import subprocess  # nosec: B404
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple, TypedDict
+from urllib.parse import urlparse
 
 import pulumi  # type: ignore
 import pulumi_aws as aws  # type: ignore
+
+
+def parse_hostname(hostname_url: str) -> Tuple[str, str]:
+    """Parse a hostname URL into domain and subdomain.
+
+    :param hostname_url: Full hostname URL (e.g. https://ccc.dev.climatepolicyradar.org/)
+    :type hostname_url: str
+    :return: Tuple of (domain_name, subdomain)
+    :rtype: Tuple[str, str]
+    """
+    # Remove protocol and trailing slashes
+    parsed = urlparse(hostname_url)
+    full_domain = parsed.netloc or parsed.path.strip("/")
+
+    # Split into parts
+    parts = full_domain.split(".")
+
+    if len(parts) <= 2:
+        # Simple domain like example.com
+        return (".".join(parts), "")
+    elif parts[-2] == "climatepolicyradar":
+        # Subdomain of climatepolicyradar.org
+        return ("climatepolicyradar.org", ".".join(parts[:-2]))
+    else:
+        # Custom domain like climate-laws.org
+        return (".".join(parts[-2:]), ".".join(parts[:-2]))
 
 
 def convert_str_to_bool(s: str) -> bool:
@@ -157,24 +184,129 @@ class QueryStringConfig:
     items: Optional[List[str]] = None
 
 
-def build_config_section(
-    behaviour_value: str,
-    items: Optional[List[str]] = None,
-) -> Dict[str, Any]:
-    """
-    Build a configuration section for CloudFront policies.
+class CachePolicyItemsConfig(TypedDict):
+    """Type definition for Cache Policy items configuration."""
 
-    :param behaviour_value: The behaviour value (e.g. 'none', 'whitelist', 'all')
-    :type behaviour_value: str
-    :param items: Optional list of items for whitelist behaviour
+    quantity: int
+    items: List[str]
+
+
+class CachePolicyConfig(TypedDict):
+    """Type definition for Cache Policy configuration section."""
+
+    headers_config: Dict[str, Any]
+    cookies_config: Dict[str, Any]
+    query_strings_config: Dict[str, Any]
+    enable_accept_encoding_gzip: bool
+    enable_accept_encoding_brotli: bool
+
+
+class OriginRequestPolicyConfig(TypedDict, total=False):
+    """Type definition for Origin Request Policy configuration section."""
+
+    headers_config: Dict[str, Any]
+    cookies_config: Dict[str, Any]
+    query_strings_config: Dict[str, Any]
+
+
+def build_items_config(items: Optional[List[str]] = None) -> CachePolicyItemsConfig:
+    """
+    Build a configuration section for items in a Cache Policy.
+
+    :param items: Optional list of items
     :type items: Optional[List[str]]
-    :return: Configuration dictionary
-    :rtype: Dict[str, Any]
+    :return: Items configuration with quantity
+    :rtype: CachePolicyItemsConfig
     """
-    config: Dict[str, Any] = {"behavior": behaviour_value}
+    actual_items = items if items else []
+    return {"quantity": len(actual_items), "items": actual_items}
 
-    if behaviour_value == BehaviourOptions.WHITELIST.value and items:
-        config["items"] = {"quantity": len(items), "items": items}
+
+def build_cache_policy_config(
+    headers: HeaderConfig,
+    cookies: CookieConfig,
+    query_strings: QueryStringConfig,
+) -> CachePolicyConfig:
+    """
+    Build a configuration for a CloudFront Cache Policy.
+
+    :param headers: Headers configuration
+    :type headers: HeaderConfig
+    :param cookies: Cookies configuration
+    :type cookies: CookieConfig
+    :param query_strings: Query strings configuration
+    :type query_strings: QueryStringConfig
+    :return: Complete cache policy configuration
+    :rtype: CachePolicyConfig
+    """
+    config: CachePolicyConfig = {
+        "headers_config": {
+            "header_behavior": headers.behaviour.value,
+        },
+        "cookies_config": {
+            "cookie_behavior": cookies.behaviour.value,
+        },
+        "query_strings_config": {
+            "query_string_behavior": query_strings.behaviour.value,
+        },
+        "enable_accept_encoding_gzip": True,
+        "enable_accept_encoding_brotli": True,
+    }
+
+    if headers.behaviour == BehaviourOptions.WHITELIST and headers.items:
+        config["headers_config"]["headers"] = {
+            "items": headers.items,
+            "quantity": len(headers.items),
+        }
+    if cookies.behaviour == BehaviourOptions.WHITELIST and cookies.items:
+        config["cookies_config"]["cookies"] = {
+            "items": cookies.items,
+            "quantity": len(cookies.items),
+        }
+    if query_strings.behaviour == BehaviourOptions.WHITELIST and query_strings.items:
+        config["query_strings_config"]["query_strings"] = {
+            "items": query_strings.items,
+            "quantity": len(query_strings.items),
+        }
+
+    return config
+
+
+def build_origin_request_policy_config(
+    headers: HeaderConfig,
+    cookies: CookieConfig,
+    query_strings: QueryStringConfig,
+) -> OriginRequestPolicyConfig:
+    """
+    Build a configuration for a CloudFront Origin Request Policy.
+
+    :param headers: Headers configuration
+    :type headers: HeaderConfig
+    :param cookies: Cookies configuration
+    :type cookies: CookieConfig
+    :param query_strings: Query strings configuration
+    :type query_strings: QueryStringConfig
+    :return: Complete origin request policy configuration
+    :rtype: OriginRequestPolicyConfig
+    """
+    config: OriginRequestPolicyConfig = {
+        "headers_config": {
+            "header_behavior": headers.behaviour.value,
+        },
+        "cookies_config": {
+            "cookie_behavior": cookies.behaviour.value,
+        },
+        "query_strings_config": {
+            "query_string_behavior": query_strings.behaviour.value,
+        },
+    }
+
+    if headers.behaviour == BehaviourOptions.WHITELIST and headers.items:
+        config["headers_config"]["headers"] = {"items": headers.items}
+    if cookies.behaviour == BehaviourOptions.WHITELIST and cookies.items:
+        config["cookies_config"]["cookies"] = {"items": cookies.items}
+    if query_strings.behaviour == BehaviourOptions.WHITELIST and query_strings.items:
+        config["query_strings_config"]["query_strings"] = {"items": query_strings.items}
 
     return config
 
