@@ -73,6 +73,7 @@ class GitHubActionsRole(pulumi.ComponentResource):
                                         "ecr:GetDownloadUrlForLayer",
                                         "ecr:ListImages",
                                         "iam:ListAccountAliases",
+                                        "iam:GetPolicy",
                                     ],
                                     "Effect": "Allow",
                                     "Resource": "*",
