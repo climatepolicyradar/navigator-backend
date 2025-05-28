@@ -226,7 +226,7 @@ class AppRunnerService(pulumi.ComponentResource):
             ),
             auto_scaling_configuration_arn=self.auto_scaling_config_arn,
             source_configuration=aws.apprunner.ServiceSourceConfigurationArgs(
-                auto_deployments_enabled=False,
+                auto_deployments_enabled=True,
                 image_repository=aws.apprunner.ServiceSourceConfigurationImageRepositoryArgs(
                     image_identifier=image_identifier,
                     image_repository_type="ECR",
