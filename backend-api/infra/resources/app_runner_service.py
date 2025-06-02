@@ -28,6 +28,8 @@ class AppRunnerConfig:
     :type memory: str
     :param region: Region to deploy the service to, defaults to eu-west-1
     :type region: str
+    :param auto_deploy: Whether to enable auto-deploy, defaults to False
+    :type auto_deploy: bool
     """
 
     max_concurrency: int
@@ -37,6 +39,7 @@ class AppRunnerConfig:
     cpu: str = "1 vCPU"
     memory: str = "2 GB"
     region: str = "eu-west-1"
+    auto_deploy: bool = False
 
 
 class AppRunnerService(pulumi.ComponentResource):
@@ -226,7 +229,7 @@ class AppRunnerService(pulumi.ComponentResource):
             ),
             auto_scaling_configuration_arn=self.auto_scaling_config_arn,
             source_configuration=aws.apprunner.ServiceSourceConfigurationArgs(
-                auto_deployments_enabled=True,
+                auto_deployments_enabled=config.auto_deploy,
                 image_repository=aws.apprunner.ServiceSourceConfigurationImageRepositoryArgs(
                     image_identifier=image_identifier,
                     image_repository_type="ECR",
