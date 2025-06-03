@@ -102,19 +102,21 @@ class AppRunnerService(pulumi.ComponentResource):
     ):
         super().__init__("pkg:index:AppRunnerService", name, None, opts)
 
-        project = pulumi.get_project()
         self._name = name
         self._name_prefix = tag_name()
         self._opts = self._merge_opts(opts)
 
-        # Set default tags
-        self.tags = tags or {
+        # Set default tags first, then extend/override with user tags if provided
+        default_tags = {
             "CPR-Created-By": "pulumi",
             "CPR-Pulumi-Stack-Name": pulumi.get_stack(),
-            "CPR-Pulumi-Project-Name": project,
+            "CPR-Pulumi-Project-Name": pulumi.get_project(),
             "CPR-Tag": self._name_prefix,
             "map-migrated": "mig46666",
         }
+
+        # If user provided tags, update defaults with them (user tags take precedence)
+        self.tags = default_tags | (tags or {})
 
         # Create auto scaling config
         self.auto_scaling_config_arn = self._get_auto_scaling_config_arn(
