@@ -19,6 +19,7 @@ from resources.app_runner_service import (
     VpcConfig,
 )
 from resources.ecr_repository import ECRRepository, ECRRepositoryConfig, PolicyOptions
+from resources.github_actions_role import GitHubActionsRole
 from resources.util import validate_aws_account, validate_stack_and_branch
 
 validate_aws_account()
@@ -359,3 +360,11 @@ pulumi.export("apprunner_service_url", backend_service.service_url)
 # Create new service
 new_backend_service = create_new_backend_service(vpc_connector)
 pulumi.export("new_apprunner_service_url", new_backend_service.service.service_url)
+
+########################################################################
+# Create GitHub Actions role
+########################################################################
+
+github_actions_role = GitHubActionsRole(
+    name="navigator-backend-new-github-actions",
+)
