@@ -1,6 +1,7 @@
 """Pulumi component resources for frontend infrastructure."""
 
 import json
+import re
 from dataclasses import dataclass
 from typing import Dict, Optional, cast
 
@@ -8,6 +9,37 @@ import pulumi  # type: ignore
 import pulumi_aws as aws  # type: ignore
 
 from resources.util import tag_name
+
+
+@dataclass
+class VpcConfig:
+    """Configuration for VPC connectivity.
+
+    :param vpc_connector_arn: ARN of an existing VPC connector to use
+    :type vpc_connector_arn: Optional[str]
+    :param security_groups: List of security group IDs
+    :type security_groups: Optional[list[str]]
+    :param subnets: List of subnet IDs
+    :type subnets: Optional[list[str]]
+    """
+
+    vpc_connector_arn: Optional[str] = None
+    security_groups: Optional[list[str]] = None
+    subnets: Optional[list[str]] = None
+
+
+@dataclass
+class HealthCheckConfig:
+    """Configuration for health checks.
+
+    :param path: Health check path, defaults to "/health"
+    :type path: str
+    :param protocol: Health check protocol, defaults to "HTTP"
+    :type protocol: str
+    """
+
+    path: str = "/health"
+    protocol: str = "HTTP"
 
 
 @dataclass
@@ -30,6 +62,14 @@ class AppRunnerConfig:
     :type region: str
     :param auto_deploy: Whether to enable auto-deploy, defaults to False
     :type auto_deploy: bool
+    :param vpc_config: Optional VPC configuration
+    :type vpc_config: Optional[VpcConfig]
+    :param health_check_config: Optional health check configuration
+    :type health_check_config: Optional[HealthCheckConfig]
+    :param s3_bucket_access: Optional S3 bucket access configuration
+    :type s3_bucket_access: Optional[dict[str, list[str]]]
+    :param ssm_access: Whether to enable SSM access, defaults to False
+    :type ssm_access: bool
     """
 
     max_concurrency: int
@@ -40,6 +80,10 @@ class AppRunnerConfig:
     memory: str = "2 GB"
     region: str = "eu-west-1"
     auto_deploy: bool = False
+    vpc_config: Optional[VpcConfig] = None
+    health_check_config: Optional[HealthCheckConfig] = None
+    s3_bucket_access: Optional[dict[str, list[str]]] = None
+    ssm_access: bool = False
 
 
 class AppRunnerService(pulumi.ComponentResource):
@@ -126,6 +170,13 @@ class AppRunnerService(pulumi.ComponentResource):
         # Create IAM role for AppRunner
         self.access_role = self._create_access_role()
 
+        self.instance_role = self._create_instance_role(config)
+
+        # Create VPC connector if needed
+        self.vpc_connector = (
+            self._create_vpc_connector(config.vpc_config) if config.vpc_config else None
+        )
+
         # Create AppRunner service
         self.service = self._create_service(config, image_identifier, env_vars)
 
@@ -192,6 +243,122 @@ class AppRunnerService(pulumi.ComponentResource):
 
         return role
 
+    def _create_s3_access_policy(
+        self, config, apprunner_instance_role
+    ) -> aws.iam.Policy:
+        """Create S3 access policy based on config.s3_bucket_access.
+
+        :param apprunner_instance_role: The AppRunner instance IAM role
+        :type apprunner_instance_role: aws.iam.Role
+        :return: The created IAM policy
+        :rtype: aws.iam.Policy
+        """
+        if not config.s3_bucket_access:
+            return None
+
+        statements = []
+        for bucket, actions in config.s3_bucket_access.items():
+            for action in actions:
+                if "bucket" in action.lower():
+                    statements.append(
+                        {
+                            "Action": [f"s3:{action}"],
+                            "Resource": f"arn:aws:s3:::{bucket}",
+                            "Effect": "Allow",
+                        }
+                    )
+                else:
+                    statements.append(
+                        {
+                            "Action": [f"s3:{action}"],
+                            "Resource": f"arn:aws:s3:::{bucket}/*",
+                            "Effect": "Allow",
+                        }
+                    )
+
+        s3_access_policy = aws.iam.Policy(
+            f"{self._name_prefix}-apprunner-s3-access-policy",
+            policy=json.dumps(
+                {
+                    "Version": "2012-10-17",
+                    "Statement": statements,
+                }
+            ),
+        )
+        aws.iam.RolePolicyAttachment(
+            f"{self._name_prefix}-apprunner-role-policy-attach-s3-access-policy",
+            role=apprunner_instance_role.name,
+            policy_arn=s3_access_policy.arn,
+        )
+        return s3_access_policy
+
+    def _create_ssm_access_policy(
+        self, config, apprunner_instance_role
+    ) -> aws.iam.Policy:
+        if not config.ssm_access:
+            return None
+
+        # Replace dashes/underscores with spaces, capitalise words, join
+        project_name = pulumi.get_project()
+        if project_name == "otel_collector":
+            project_name = "OTel"
+        else:
+            parts = re.split(r"[-_]", project_name)
+            project_name = "".join(word.capitalize() for word in parts if word)
+
+        ssm_access_policy = aws.iam.Policy(
+            f"{self._name_prefix}-apprunner-ssm-access-policy",
+            policy=json.dumps(
+                {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                        {
+                            "Effect": "Allow",
+                            "Action": ["ssm:GetParameter", "ssm:GetParameters"],
+                            "Resource": [
+                                f"arn:aws:ssm:eu-west-1:*:parameter/{project_name}/*",
+                                f"arn:aws:ssm:eu-west-1:*:parameter/{project_name}",
+                            ],
+                        }
+                    ],
+                }
+            ),
+        )
+        aws.iam.RolePolicyAttachment(
+            f"{self._name_prefix}-apprunner-role-policy-attach-ssm-access-policy",
+            role=apprunner_instance_role.name,
+            policy_arn=ssm_access_policy.arn,
+        )
+
+    def _create_instance_role(self, config: AppRunnerConfig) -> aws.iam.Role:
+        apprunner_instance_role = aws.iam.Role(
+            f"{self._name_prefix}-apprunner-instance-role",
+            assume_role_policy=json.dumps(
+                {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                        {
+                            "Action": "sts:AssumeRole",
+                            "Effect": "Allow",
+                            "Sid": "",
+                            "Principal": {
+                                "Service": "tasks.apprunner.amazonaws.com",
+                            },
+                        },
+                    ],
+                }
+            ),
+            tags=self.tags,
+        )
+
+        if config.s3_bucket_access:
+            self._create_s3_access_policy(config, apprunner_instance_role)
+
+        if config.ssm_access:
+            self._create_ssm_access_policy(config, apprunner_instance_role)
+
+        return apprunner_instance_role
+
     def _merge_opts(
         self, opts: Optional[pulumi.ResourceOptions] = None
     ) -> pulumi.ResourceOptions:
@@ -200,6 +367,36 @@ class AppRunnerService(pulumi.ComponentResource):
                 parent=self,
             ),
             opts or pulumi.ResourceOptions(),
+        )
+
+    def _create_vpc_connector(
+        self, vpc_config: VpcConfig
+    ) -> Optional[aws.apprunner.VpcConnector]:
+        """Create VPC connector if not provided.
+
+        :param vpc_config: VPC configuration
+        :type vpc_config: VpcConfig
+        :return: Created or existing VPC connector
+        :rtype: Optional[aws.apprunner.VpcConnector]
+        """
+        if vpc_config.vpc_connector_arn:
+            return None
+
+        if not vpc_config.security_groups or not vpc_config.subnets:
+            raise ValueError(
+                "Security groups and subnets are required when vpc_connector_arn is not provided"
+            )
+
+        vpc_connector_tags = dict(self.tags)
+        vpc_connector_tags["Name"] = f"{self._name_prefix}-vpc-connector"
+
+        return aws.apprunner.VpcConnector(
+            f"{self._name_prefix}-vpc-connector",
+            vpc_connector_name=vpc_connector_tags["Name"],
+            security_groups=vpc_config.security_groups,
+            subnets=vpc_config.subnets,
+            tags=vpc_connector_tags,
+            opts=self._opts,
         )
 
     def _create_service(
@@ -223,12 +420,42 @@ class AppRunnerService(pulumi.ComponentResource):
             self._opts,
         )
 
+        # Prepare instance configuration
+        instance_config = aws.apprunner.ServiceInstanceConfigurationArgs(
+            cpu=config.cpu,
+            memory=config.memory,
+            instance_role_arn=self.instance_role.arn if self.instance_role else None,
+        )
+
+        # Prepare network configuration
+        network_config = None
+        if config.vpc_config:
+            vpc_connector_arn = (
+                config.vpc_config.vpc_connector_arn
+                if config.vpc_config.vpc_connector_arn
+                else self.vpc_connector.arn if self.vpc_connector else None
+            )
+            network_config = aws.apprunner.ServiceNetworkConfigurationArgs(
+                egress_configuration=aws.apprunner.ServiceNetworkConfigurationEgressConfigurationArgs(
+                    egress_type="VPC",
+                    vpc_connector_arn=vpc_connector_arn,
+                ),
+            )
+
+        # Prepare health check configuration
+        health_check_config = None
+        if config.health_check_config:
+            health_check_config = aws.apprunner.ServiceHealthCheckConfigurationArgs(
+                path=config.health_check_config.path,
+                protocol=config.health_check_config.protocol,
+            )
+
         return aws.apprunner.Service(
             resource_name=f"{self._name_prefix}-apprunner",
             service_name=self._name_prefix,
-            instance_configuration=aws.apprunner.ServiceInstanceConfigurationArgs(
-                cpu=config.cpu, memory=config.memory
-            ),
+            instance_configuration=instance_config,
+            network_configuration=network_config,
+            health_check_configuration=health_check_config,
             auto_scaling_configuration_arn=self.auto_scaling_config_arn,
             source_configuration=aws.apprunner.ServiceSourceConfigurationArgs(
                 auto_deployments_enabled=config.auto_deploy,

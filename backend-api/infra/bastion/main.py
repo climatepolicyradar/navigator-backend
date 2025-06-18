@@ -3,7 +3,7 @@ import pathlib
 
 import pulumi
 import pulumi_aws as aws
-from util.naming import AMAZON_OWNER_ID, DEFAULT_TAGS, NAME_PREFIX
+from util.naming import DEFAULT_TAGS, NAME_PREFIX
 
 USEFUL_ENV_VARS = """# DO NOT EDIT: WILL BE DESTROYED ON REDEPLOY
 #
@@ -23,7 +23,7 @@ cd
 cat ~/.motd
 """
 
-
+AMAZON_OWNER_ID = "137112412989"
 CONFIG = pulumi.Config()
 _START_SSH_POLICY = json.dumps(
     {
