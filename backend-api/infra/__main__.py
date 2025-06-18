@@ -296,7 +296,7 @@ def create_new_backend_service(
             CONFIG.require("pipeline_s3_bucket"): ["PutObject", "ListBucket"],
             CONFIG.require("document_cache_bucket"): ["PutObject", "GetObject"],
         },
-        auto_deploy=True,
+        auto_deploy=False,
     )
 
     # Create the new service with the same configuration as the old one
