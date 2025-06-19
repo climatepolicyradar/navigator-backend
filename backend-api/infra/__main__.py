@@ -266,7 +266,7 @@ def create_backend_service(
 
 
 def create_new_backend_service(
-    vpc_connector: aws.apprunner.VpcConnector,
+    vpc_connector: aws.apprunner.VpcConnector, image_identifier
 ) -> AppRunnerService:
     """Create a new backend service using the AppRunnerService component.
 
@@ -298,14 +298,14 @@ def create_new_backend_service(
             CONFIG.require("pipeline_s3_bucket"): ["PutObject", "ListBucket"],
             CONFIG.require("document_cache_bucket"): ["PutObject", "GetObject"],
         },
-        auto_deploy=False,
+        auto_deploy=True,
     )
 
     # Create the new service with the same configuration as the old one
     new_backend = AppRunnerService(
         name=NAME_PREFIX,
         config=config,
-        image_identifier=f"{CONFIG.require('ecr_uri')}:{CONFIG.require('docker_tag')}",
+        image_identifier=image_identifier,
         env_vars=_create_backend_environment(),
     )
 
@@ -321,9 +321,6 @@ ecr_repo = ECRRepository(
     "navigator-backend",
     config=ECRRepositoryConfig(
         principal_service=PolicyOptions.APPRUNNER, image_scan_on_push=False
-    ),
-    opts=pulumi.ResourceOptions(
-        import_="navigator-backend" if pulumi.get_stack() == "production" else None
     ),
 )
 
@@ -358,7 +355,7 @@ backend_service = create_backend_service(vpc_connector)
 pulumi.export("apprunner_service_url", backend_service.service_url)
 
 # Create new service
-new_backend_service = create_new_backend_service(vpc_connector)
+new_backend_service = create_new_backend_service(vpc_connector, image_identifier)
 pulumi.export("new_apprunner_service_url", new_backend_service.service.service_url)
 
 ########################################################################

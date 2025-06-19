@@ -331,6 +331,9 @@ class AppRunnerService(pulumi.ComponentResource):
         )
 
     def _create_instance_role(self, config: AppRunnerConfig) -> aws.iam.Role:
+        if not (config.ssm_access or config.s3_bucket_access):
+            return None
+
         apprunner_instance_role = aws.iam.Role(
             f"{self._name_prefix}-apprunner-instance-role",
             assume_role_policy=json.dumps(
