@@ -8,8 +8,7 @@ import pulumi_aws as aws  # type: ignore
 
 sys.path.append(str(Path(__file__).parent.parent))
 
-from bastion import create_bastion
-from util.naming import DEFAULT_TAGS, NAME_PREFIX
+from bastion.main import DEFAULT_TAGS, create_bastion
 
 from resources.app_runner_service import (
     AppRunnerConfig,
@@ -26,6 +25,10 @@ validate_stack_and_branch()
 
 RUNTIME = "python3.9"
 CONFIG = pulumi.Config()
+
+target_environment = pulumi.get_stack()
+project = pulumi.get_project()
+NAME_PREFIX = f"{target_environment}-{project}"
 
 
 def _create_backend_environment() -> dict[str, str]:
