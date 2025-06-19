@@ -267,6 +267,17 @@ class AppRunnerService(pulumi.ComponentResource):
                             "Effect": "Allow",
                         }
                     )
+                elif action == "*":
+                    statements.append(
+                        {
+                            "Action": [f"s3:{action}"],
+                            "Resource": [
+                                f"arn:aws:s3:::{bucket}",
+                                f"arn:aws:s3:::{bucket}/*",
+                            ],
+                            "Effect": "Allow",
+                        }
+                    )
                 else:
                     statements.append(
                         {
