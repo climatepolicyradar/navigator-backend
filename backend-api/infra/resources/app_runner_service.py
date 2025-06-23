@@ -268,9 +268,10 @@ class AppRunnerService(pulumi.ComponentResource):
                         }
                     )
                 elif action == "*":
+                    # For wildcard access, create a single statement with all S3 actions
                     statements.append(
                         {
-                            "Action": [f"s3:{action}"],
+                            "Action": ["s3:*"],
                             "Resource": [
                                 f"arn:aws:s3:::{bucket}",
                                 f"arn:aws:s3:::{bucket}/*",
