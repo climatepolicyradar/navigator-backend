@@ -60,5 +60,6 @@ config:
     secure: AAABAF/mf5NSGMQv46M2qxM6WjsG4Z0d2f/XK0wjoMuNZAAry29HRCtSGfqkpsYwYdutlQ==
   backend:vpc_security_group_rds:
     secure: AAABAJYjjEmgjgqptV0h5v/RD37dD8ztbUzbxCzBlWSwXyeWjN7m52cx+MMQG/a4f0RWag==
+  backend:api_url: https://api.staging.climatepolicyradar.org
 environment:
   - backend/staging

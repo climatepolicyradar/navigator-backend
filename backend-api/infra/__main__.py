@@ -58,6 +58,7 @@ def _create_backend_environment() -> dict[str, str]:
         "DEVELOPMENT_MODE": "False",
         "DOCUMENT_CACHE_BUCKET": CONFIG.require("document_cache_bucket"),
         "ENV": pulumi.get_stack(),
+        "API_BASE_URL": CONFIG.require("api_url"),
     }
 
     return environment

@@ -64,5 +64,6 @@ config:
     secure: AAABAN9zLuzdQ7ZwKEzRd05Byxys92kW/TkOD6Z3sGrJTp5GcmvuP7SqXrHbvuYmyPBB0g==
   backend:vpc_security_group_rds:
     secure: AAABAC0df5SLohyxKjX6JYP7HTkBZitnG2q3wk3Ul6CIOwgwzbpfDMW1aFA5LgQFMR5rIg==
+  backend:api_url: https://api.climatepolicyradar.org
 environment:
   - backend/production
