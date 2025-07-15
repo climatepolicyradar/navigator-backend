@@ -74,10 +74,20 @@ jobs:
       pull-requests: read # To read PR labels
       checks: read # Optional. To read run annotations
     steps:
+      - id: get-env
+        run: |
+          if [ "${{ github.event.inputs.environment }}" = "production" ]; then
+            echo "env=prod"
+          elif [ "${{ github.event.inputs.environment }}" = "staging" ]; then
+            echo "env=staging"
+          else
+            echo "env=sandbox"
+          fi
+          echo "env=$env" >> $GITHUB_OUTPUT
       - name: Export Workflow Trace ${{ github.event.inputs.environment }}
         uses: corentinmusard/otel-cicd-action@v2
         with:
-          otlpEndpoint: https://otel.${{ github.event.inputs.environment }}.climatepolicyradar.org/v1/traces
+          otlpEndpoint: https://otel.${{ steps.get-env.outputs.env }}.climatepolicyradar.org/v1/traces
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           runId: ${{ github.run_id }}
           otlpHeaders: false
