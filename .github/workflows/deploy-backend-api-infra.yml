@@ -77,11 +77,11 @@ jobs:
       - id: get-env
         run: |
           if [ "${{ github.event.inputs.environment }}" = "production" ]; then
-            echo "env=prod"
+            env="prod"
           elif [ "${{ github.event.inputs.environment }}" = "staging" ]; then
-            echo "env=staging"
+            env="staging"
           else
-            echo "env=sandbox"
+            env="sandbox"
           fi
           echo "env=$env" >> $GITHUB_OUTPUT
       - name: Export Workflow Trace ${{ github.event.inputs.environment }}
