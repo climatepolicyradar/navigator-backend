@@ -62,3 +62,24 @@ jobs:
           pulumi up --yes
         env:
           PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+
+  otel-export-trace:
+    name: OpenTelemetry Export ${{ github.event.inputs.environment }} Trace
+    runs-on: ubuntu-latest
+    needs: deploy
+    continue-on-error: true
+    permissions:
+      contents: read # To access the private repository
+      actions: read # To read workflow runs
+      pull-requests: read # To read PR labels
+      checks: read # Optional. To read run annotations
+    steps:
+      - name: Export Workflow Trace ${{ github.event.inputs.environment }}
+        uses: corentinmusard/otel-cicd-action@v2
+        with:
+          otlpEndpoint: https://otel.${{ github.event.inputs.environment }}.climatepolicyradar.org/v1/traces
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          runId: ${{ github.run_id }}
+          otlpHeaders: false
+          otelServiceName: navigator-backend
+          extraAttributes: environment=${{ github.event.inputs.environment }},stack=${{ github.event.inputs.stack }},image_tag=${{ github.event.inputs.docker-tag }}
