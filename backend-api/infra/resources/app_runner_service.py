@@ -70,6 +70,8 @@ class AppRunnerConfig:
     :type s3_bucket_access: Optional[dict[str, list[str]]]
     :param ssm_access: Whether to enable SSM access, defaults to False
     :type ssm_access: bool
+    :param custom_domain: Optional custom domain name for the service
+    :type custom_domain: Optional[str]
     """
 
     max_concurrency: int
@@ -84,6 +86,7 @@ class AppRunnerConfig:
     health_check_config: Optional[HealthCheckConfig] = None
     s3_bucket_access: Optional[dict[str, list[str]]] = None
     ssm_access: bool = False
+    custom_domain: Optional[str] = None
 
 
 class AppRunnerService(pulumi.ComponentResource):
@@ -180,11 +183,23 @@ class AppRunnerService(pulumi.ComponentResource):
         # Create AppRunner service
         self.service = self._create_service(config, image_identifier, env_vars)
 
+        # Create custom domain association if specified
+        self.custom_domain_association = None
+        if config.custom_domain:
+            self.custom_domain_association = self._create_custom_domain_association(
+                config.custom_domain
+            )
+
         self.register_outputs(
             {
                 "service_name": self.service.service_name,
                 "service_url": self.service.service_url,
                 "service_arn": self.service.arn,
+                "custom_domain": (
+                    self.custom_domain_association.domain_name
+                    if self.custom_domain_association
+                    else None
+                ),
             }
         )
 
@@ -488,4 +503,21 @@ class AppRunnerService(pulumi.ComponentResource):
             ),
             tags=self.tags,
             opts=resource_opts,
+        )
+
+    def _create_custom_domain_association(
+        self, domain_name: str
+    ) -> aws.apprunner.CustomDomainAssociation:
+        """Create custom domain association for the AppRunner service.
+
+        :param domain_name: The custom domain name to associate
+        :type domain_name: str
+        :return: The custom domain association resource
+        :rtype: aws.apprunner.CustomDomainAssociation
+        """
+        return aws.apprunner.CustomDomainAssociation(
+            f"{self._name_prefix}-cda",
+            domain_name=domain_name,
+            service_arn=self.service.arn,
+            opts=self._opts,
         )
