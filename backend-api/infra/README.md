@@ -8,9 +8,9 @@ To perform an initial deployment, run the following commands to setup the
 developer environment:
 
 ```bash
-    poetry install
-    poetry run pulumi stack select staging
-    poetry run pulumi preview
+    uv install
+    uv run pulumi stack select staging
+    uv run pulumi preview
 ```
 
 If you are using multiple AWS profiles locally, you can use the `AWS_PROFILE`
