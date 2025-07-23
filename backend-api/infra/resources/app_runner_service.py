@@ -200,6 +200,11 @@ class AppRunnerService(pulumi.ComponentResource):
                     if self.custom_domain_association
                     else None
                 ),
+                "custom_domain_url": (
+                    f"https://{self.custom_domain_association.domain_name}"
+                    if self.custom_domain_association
+                    else None
+                ),
             }
         )
 
