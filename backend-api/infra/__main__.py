@@ -182,3 +182,9 @@ pulumi.export("new_apprunner_service_url", new_backend_service.service.service_u
 github_actions_role = GitHubActionsRole(
     name="navigator-backend-new-github-actions",
 )
+
+########################################################################
+# Export bastion security group ID for other stacks
+########################################################################
+
+pulumi.export("bastion_security_group_id", CONFIG.require("vpc_security_group_bastion"))
