@@ -415,7 +415,11 @@ class AppRunnerService(pulumi.ComponentResource):
         :rtype: Optional[aws.apprunner.VpcConnector]
         """
         if vpc_config.vpc_connector_arn:
-            return None
+            return aws.apprunner.VpcConnector.get(
+                f"{self._name_prefix}-vpc-connector",
+                vpc_config.vpc_connector_arn,
+                opts=self._opts,
+            )
 
         if not vpc_config.security_groups or not vpc_config.subnets:
             raise ValueError(
