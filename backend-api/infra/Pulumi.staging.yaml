@@ -21,7 +21,7 @@ config:
     secure: AAABANfnOC+Rj4RqozKiIRjBB/tvtL3X366JgpCULFax7I5vTPBJBdaFAxEgWObeDRbAPcLuYYfyKACh5VMKc6WgayJpPQCZhfGYY4AXkRXcoK91ngICJP+V8bFyHGADPhrcOLifqnOv
   backend:rds_database: navigator_2023_05_22
   backend:rds_password:
-    secure: AAABAJhip2hF2bcpIs0stuloO6o5IchgXmpGB3L8MfpcisULiAuWnDTB8YCUhRq4ZpkyttyQ74ALIYiJzmZFHEdgzGE=
+    secure: AAABAGjY+TdqLdxAX6IpeXo69GRt12lSZDS4htiyoxUImmqlZ1Vr2Hc6uI3K9SOo7jEDzZw=
   backend:rds_username:
     secure: AAABAJ408h7d+0FcPcvVIeJoTbItDe8v20AloT1fxZabK3UWaE4ug63SVMBCpTw=
   backend:slack_webhook_url:
