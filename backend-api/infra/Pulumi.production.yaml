@@ -23,7 +23,7 @@ config:
   backend:rds_database:
     secure: AAABALeWDdvR575CbPSCsuRlPNuSaoplq/vi+U+6w2zm2oI1w2BIajI=
   backend:rds_password:
-    secure: AAABAI0utCMEjlEWoHHdqLQyyIGxI21geJRqYQo8udy/NYZOA4fk/rpQApOnDD4C3lM0CtFZ4g==
+    secure: AAABAN308LEpu0gTrZXmyf8OeTiIMqG89h84RB3wZfXF7Nw03nB6x/DDGjKhD4t+nPxlY0X/xQ==
   backend:rds_username:
     secure: AAABAEfg2hOL8GO0awqbPsLuzrqmH2nFCtIuYmeSDUSwpNtkrlI8oNcXU+Icf5U=
   backend:slack_webhook_url:
