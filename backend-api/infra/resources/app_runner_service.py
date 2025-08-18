@@ -159,7 +159,6 @@ class AppRunnerService(pulumi.ComponentResource):
             "CPR-Pulumi-Stack-Name": pulumi.get_stack(),
             "CPR-Pulumi-Project-Name": pulumi.get_project(),
             "CPR-Tag": self._name_prefix,
-            "map-migrated": "mig46666",
         }
 
         # If user provided tags, update defaults with them (user tags take precedence)
