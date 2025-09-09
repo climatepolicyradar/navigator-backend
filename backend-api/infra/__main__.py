@@ -152,34 +152,6 @@ def create_new_backend_service(
         ),
     )
 
-    backend_api_apprunner_vespa_instance_url = aws.ssm.Parameter(
-        "backend-api-apprunner-vespa-instance-url",
-        name=generate_secret_key("backend-api", "apprunner", "VESPA_INSTANCE_URL"),
-        description="The URL string to connect to the vespa instance",
-        type=aws.ssm.ParameterType.SECURE_STRING,
-        # This value is managed directly in SSM
-        value="PLACEHOLDER",
-        opts=pulumi.ResourceOptions(
-            # This ignores and changed values in SSM
-            ignore_changes=["value"],
-        ),
-    )
-
-    backend_api_apprunner_vespa_cloud_secret_token = aws.ssm.Parameter(
-        "backend-api-apprunner-vespa-cloud-secret-token",
-        name=generate_secret_key(
-            "backend-api", "apprunner", "VESPA_CLOUD_SECRET_TOKEN"
-        ),
-        description="The secret token to connect to the vespa cloud instance",
-        type=aws.ssm.ParameterType.SECURE_STRING,
-        # This value is managed directly in SSM
-        value="PLACEHOLDER",
-        opts=pulumi.ResourceOptions(
-            # This ignores and changed values in SSM
-            ignore_changes=["value"],
-        ),
-    )
-
     # Create the new service with the same configuration as the old one
     new_backend = AppRunnerService(
         name=NAME_PREFIX,
