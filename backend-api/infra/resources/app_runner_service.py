@@ -146,6 +146,7 @@ class AppRunnerService(pulumi.ComponentResource):
         tags: Optional[Dict[str, str]] = None,
         opts: Optional[pulumi.ResourceOptions] = None,
         auto_scaling_config_arn: Optional[str] = None,
+        runtime_environment_secrets: Optional[Dict[str, pulumi.Output]] = None,
     ):
         super().__init__("pkg:index:AppRunnerService", name, None, opts)
 
@@ -180,7 +181,12 @@ class AppRunnerService(pulumi.ComponentResource):
         )
 
         # Create AppRunner service
-        self.service = self._create_service(config, image_identifier, env_vars)
+        self.service = self._create_service(
+            config,
+            image_identifier,
+            env_vars,
+            runtime_environment_secrets=runtime_environment_secrets,
+        )
 
         # Create custom domain association if specified
         self.custom_domain_association = None
@@ -442,6 +448,7 @@ class AppRunnerService(pulumi.ComponentResource):
         config: AppRunnerConfig,
         image_identifier: str,
         env_vars: Optional[Dict[str, str]],
+        runtime_environment_secrets: Optional[Dict[str, pulumi.Output[str]]],
     ) -> aws.apprunner.Service:
         """Create AppRunner service."""
         # Create provider for the specific region
@@ -503,6 +510,7 @@ class AppRunnerService(pulumi.ComponentResource):
                     image_configuration=aws.apprunner.ServiceSourceConfigurationImageRepositoryImageConfigurationArgs(
                         port=str(config.port),
                         runtime_environment_variables=env_vars,
+                        runtime_environment_secrets=runtime_environment_secrets,
                     ),
                 ),
                 authentication_configuration=aws.apprunner.ServiceSourceConfigurationAuthenticationConfigurationArgs(
