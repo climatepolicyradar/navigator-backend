@@ -117,11 +117,40 @@ def create_new_backend_service(
             CONFIG.require("document_cache_bucket"): ["PutObject", "GetObject"],
         },
         auto_deploy=True,
+        ssm_access=True,
     )
 
     # TODO: https://linear.app/climate-policy-radar/issue/APP-584/standardise-naming-in-infra
     def generate_secret_key(project: str, aws_service: str, name: str):
         return f"/{project}/{aws_service}/{name}"
+
+    backend_api_apprunner_vespa_instance_url = aws.ssm.Parameter(
+        "backend-api-apprunner-vespa-instance-url",
+        name=generate_secret_key("backend-api", "apprunner", "VESPA_INSTANCE_URL"),
+        description="The URL string to connect to the vespa instance",
+        type=aws.ssm.ParameterType.SECURE_STRING,
+        # This value is managed directly in SSM
+        value="PLACEHOLDER",
+        opts=pulumi.ResourceOptions(
+            # This ignores and changed values in SSM
+            ignore_changes=["value"],
+        ),
+    )
+
+    backend_api_apprunner_vespa_cloud_secret_token = aws.ssm.Parameter(
+        "backend-api-apprunner-vespa-cloud-secret-token",
+        name=generate_secret_key(
+            "backend-api", "apprunner", "VESPA_CLOUD_SECRET_TOKEN"
+        ),
+        description="The secret token to connect to the vespa cloud instance",
+        type=aws.ssm.ParameterType.SECURE_STRING,
+        # This value is managed directly in SSM
+        value="PLACEHOLDER",
+        opts=pulumi.ResourceOptions(
+            # This ignores and changed values in SSM
+            ignore_changes=["value"],
+        ),
+    )
 
     backend_api_apprunner_vespa_instance_url = aws.ssm.Parameter(
         "backend-api-apprunner-vespa-instance-url",

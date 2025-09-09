@@ -10,6 +10,8 @@ import pulumi_aws as aws  # type: ignore
 
 from resources.util import tag_name
 
+account_id = aws.get_caller_identity().account_id
+
 
 @dataclass
 class VpcConfig:
@@ -116,7 +118,12 @@ class AppRunnerService(pulumi.ComponentResource):
                 "Effect": "Allow",
                 "Sid": "",
                 "Principal": {"Service": "build.apprunner.amazonaws.com"},
-            }
+            },
+            {
+                "Effect": "Allow",
+                "Principal": {"Service": "tasks.apprunner.amazonaws.com"},
+                "Action": "sts:AssumeRole",
+            },
         ],
     }
 
@@ -396,6 +403,23 @@ class AppRunnerService(pulumi.ComponentResource):
 
         if config.ssm_access:
             self._create_ssm_access_policy(config, apprunner_instance_role)
+
+        # attach the role allowing us to access SSM params for env variables
+        aws.iam.RolePolicy(
+            "backend-api-instance-role-ssm-policy",
+            role=apprunner_instance_role.id,
+            policy=aws.iam.get_policy_document(
+                statements=[
+                    aws.iam.GetPolicyDocumentStatementArgs(
+                        effect="Allow",
+                        actions=["ssm:GetParameters"],
+                        resources=[
+                            f"arn:aws:ssm:eu-west-1:{account_id}:parameter/backend-api/apprunner/*"
+                        ],
+                    )
+                ]
+            ).json,
+        )
 
         return apprunner_instance_role
 
