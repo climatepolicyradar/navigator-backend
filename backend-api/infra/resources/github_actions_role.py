@@ -74,6 +74,8 @@ class GitHubActionsRole(pulumi.ComponentResource):
                                         "ecr:ListImages",
                                         "iam:ListAccountAliases",
                                         "iam:GetPolicy",
+                                        "iam:GetRole",
+                                        "acm:DescribeCertificate",
                                     ],
                                     "Effect": "Allow",
                                     "Resource": "*",
