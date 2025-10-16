@@ -25,55 +25,6 @@ class ECRRepository(pulumi.ComponentResource):
     :type opts: Optional[pulumi.ResourceOptions]
     """
 
-    _ECR_REPO_POLICY_APPRUNNER = {
-        "Version": "2012-10-17",
-        "Statement": [
-            {
-                "Sid": "CrossAccountPermission",
-                "Effect": "Allow",
-                "Principal": {"AWS": "arn:aws:iam::281621126254:root"},
-                "Action": [
-                    "ecr:BatchGetImage",
-                    "ecr:GetDownloadUrlForLayer",
-                ],
-            },
-            {
-                "Effect": "Allow",
-                "Principal": {"Service": "apprunner.amazonaws.com"},
-                "Action": [
-                    "ecr:BatchGetImage",
-                    "ecr:GetDownloadUrlForLayer",
-                ],
-                "Condition": {
-                    "StringLike": {
-                        "aws:sourceArn": "arn:aws:apprunner:eu-west-1:281621126254:service/"
-                    }
-                },
-            },
-            {
-                "Sid": "CrossAccountPermission",
-                "Effect": "Allow",
-                "Principal": {"AWS": "arn:aws:iam::073457443605:root"},
-                "Action": [
-                    "ecr:BatchGetImage",
-                    "ecr:GetDownloadUrlForLayer",
-                ],
-            },
-            {
-                "Effect": "Allow",
-                "Principal": {"Service": "apprunner.amazonaws.com"},
-                "Action": [
-                    "ecr:BatchGetImage",
-                    "ecr:GetDownloadUrlForLayer",
-                ],
-                "Condition": {
-                    "StringLike": {
-                        "aws:sourceArn": "arn:aws:apprunner:eu-west-1:073457443605:service/"
-                    }
-                },
-            },
-        ],
-    }
     _ECR_REPO_POLICY_ECS = {
         "Version": "2012-10-17",
         "Statement": [
@@ -165,12 +116,16 @@ class ECRRepository(pulumi.ComponentResource):
             opts=resource_opts,
         )
 
-    def _get_ecr_repo_policy(self, principal_service: PolicyOptions) -> Dict[str, Any]:
-        if principal_service == PolicyOptions.ECS:
-            return self._ECR_REPO_POLICY_ECS
-        elif principal_service == PolicyOptions.APPRUNNER:
-            return self._ECR_REPO_POLICY_APPRUNNER
-        raise ValueError(f"Invalid principal service: {principal_service}")
+    def _get_ecr_repo_policy(
+        self, principal_service: PolicyOptions
+    ) -> Optional[Dict[str, Any]]:
+        match principal_service:
+            case PolicyOptions.ECS:
+                return self._ECR_REPO_POLICY_ECS
+            case PolicyOptions.APPRUNNER:
+                return None
+            case _:
+                raise ValueError(f"Invalid principal service: {principal_service}")
 
     def _create_policy(
         self, config: ECRRepositoryConfig, opts: Optional[pulumi.ResourceOptions] = None
@@ -180,11 +135,13 @@ class ECRRepository(pulumi.ComponentResource):
             pulumi.ResourceOptions(parent=self, protect=True),
             opts or pulumi.ResourceOptions(),
         )
+
+        policy = self._get_ecr_repo_policy(config.principal_service)
+        if policy is None:
+            return None
         return aws.ecr.RepositoryPolicy(
             f"{self._name}-policy",
             repository=self.repository.name,
-            policy=pulumi.Output.json_dumps(
-                self._get_ecr_repo_policy(config.principal_service)
-            ),
+            policy=pulumi.Output.json_dumps(policy),
             opts=resource_opts,
         )
