@@ -100,6 +100,12 @@ def _get_bastion_ami() -> aws.ec2.AwaitableGetAmiResult:
                 name="name",
                 values=["amzn2-ami-hvm-*"],
             ),
+            # The latest Amazon Linux 2 AMI default to arm64, and our t3.micro instance
+            # type is x86_64
+            aws.ec2.GetAmiFilterArgs(
+                name="architecture",
+                values=["x86_64"],
+            ),
         ],
         owners=[AMAZON_OWNER_ID],  # This owner ID is Amazon
         most_recent=True,
