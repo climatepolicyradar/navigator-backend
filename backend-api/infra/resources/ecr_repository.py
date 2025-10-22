@@ -1,19 +1,18 @@
 """Component resource for ECR repository creation."""
 
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Dict, Optional
 
 import pulumi  # type: ignore
 import pulumi_aws as aws  # type: ignore
 
-from resources.util import PolicyOptions, tag_name
+from resources.util import tag_name
 
 
 @dataclass
 class ECRRepositoryConfig:
     image_scan_on_push: bool = True
     image_tag_mutability: str = "MUTABLE"
-    principal_service: PolicyOptions = PolicyOptions.APPRUNNER
 
 
 class ECRRepository(pulumi.ComponentResource):
@@ -24,44 +23,6 @@ class ECRRepository(pulumi.ComponentResource):
     :param opts: Resource options
     :type opts: Optional[pulumi.ResourceOptions]
     """
-
-    _ECR_REPO_POLICY_ECS = {
-        "Version": "2012-10-17",
-        "Statement": [
-            {
-                "Sid": "CrossAccountPermission",
-                "Effect": "Allow",
-                "Principal": {"AWS": "arn:aws:iam::281621126254:root"},
-                "Action": ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
-            },
-            {
-                "Effect": "Allow",
-                "Principal": {"Service": "ecs-tasks.amazonaws.com"},
-                "Action": ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
-                "Condition": {
-                    "StringLike": {
-                        "aws:sourceArn": "arn:aws:ecs:eu-west-1:281621126254:cluster/*"
-                    }
-                },
-            },
-            {
-                "Sid": "CrossAccountPermission",
-                "Effect": "Allow",
-                "Principal": {"AWS": "arn:aws:iam::073457443605:root"},
-                "Action": ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
-            },
-            {
-                "Effect": "Allow",
-                "Principal": {"Service": "ecs-tasks.amazonaws.com"},
-                "Action": ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
-                "Condition": {
-                    "StringLike": {
-                        "aws:sourceArn": "arn:aws:ecs:eu-west-1:073457443605:cluster/*"
-                    }
-                },
-            },
-        ],
-    }
 
     def __init__(
         self,
@@ -88,9 +49,6 @@ class ECRRepository(pulumi.ComponentResource):
         # Create ECR Repository
         self.repository = self._create_ecr_repo(config, opts)
 
-        # Set repository policy
-        self.repository_policy = self._create_policy(config, opts)
-
         self.register_outputs(
             {
                 "repository_url": self.repository.repository_url,
@@ -113,35 +71,5 @@ class ECRRepository(pulumi.ComponentResource):
                 scan_on_push=config.image_scan_on_push,
             ),
             image_tag_mutability=config.image_tag_mutability,
-            opts=resource_opts,
-        )
-
-    def _get_ecr_repo_policy(
-        self, principal_service: PolicyOptions
-    ) -> Optional[Dict[str, Any]]:
-        match principal_service:
-            case PolicyOptions.ECS:
-                return self._ECR_REPO_POLICY_ECS
-            case PolicyOptions.APPRUNNER:
-                return None
-            case _:
-                raise ValueError(f"Invalid principal service: {principal_service}")
-
-    def _create_policy(
-        self, config: ECRRepositoryConfig, opts: Optional[pulumi.ResourceOptions] = None
-    ) -> aws.ecr.RepositoryPolicy:
-        # Allow user options to override our defaults.
-        resource_opts = pulumi.ResourceOptions.merge(
-            pulumi.ResourceOptions(parent=self, protect=True),
-            opts or pulumi.ResourceOptions(),
-        )
-
-        policy = self._get_ecr_repo_policy(config.principal_service)
-        if policy is None:
-            return None
-        return aws.ecr.RepositoryPolicy(
-            f"{self._name}-policy",
-            repository=self.repository.name,
-            policy=pulumi.Output.json_dumps(policy),
             opts=resource_opts,
         )

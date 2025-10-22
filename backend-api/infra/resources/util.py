@@ -137,13 +137,6 @@ def validate_stack_and_branch() -> None:
         raise RuntimeError(f"The stack '{stack}' is not a valid stack.\n\n")
 
 
-class PolicyOptions(Enum):
-    """Enum for principal service options."""
-
-    ECS = "ecs"
-    APPRUNNER = "apprunner"
-
-
 class BehaviourTypes(Enum):
     """Enum for behaviour types."""
 
