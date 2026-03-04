@@ -38,7 +38,7 @@ def _create_backend_environment() -> dict[str, str]:
     rds_address = CONFIG.require("rds_address")
     rds_database = CONFIG.require("rds_database")
     app_domain = CONFIG.require("app_domain")
-    environment: dict[str, str] = {
+    BACKEND_ENV: dict[str, str] = {
         "DATABASE_URL": f"postgresql://{rds_username}:{rds_password}@{rds_address}:5432/{rds_database}",
         "ENABLE_API_DOCS": CONFIG.require("enable_api_docs"),
         "SUPERUSER_EMAIL": CONFIG.require("superuser_email"),
@@ -61,7 +61,7 @@ def _create_backend_environment() -> dict[str, str]:
         "API_BASE_URL": CONFIG.require("api_url"),
     }
 
-    return environment
+    return BACKEND_ENV
 
 
 def _create_backend_vpc_connector() -> aws.apprunner.VpcConnector:
