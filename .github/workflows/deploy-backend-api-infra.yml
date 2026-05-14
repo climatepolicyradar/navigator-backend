@@ -38,13 +38,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: configure aws credentials
-        uses: aws-actions/configure-aws-credentials@v5.1.1
+        uses: aws-actions/configure-aws-credentials@v6.1.0
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/navigator-infra-github-actions
           role-session-name: GitHub_to_AWS_via_FederatedOIDC
           aws-region: ${{ env.AWS_REGION }}
       - name: Install pulumi
-        uses: pulumi/actions@v6
+        uses: pulumi/actions@v7
         with:
           stack-name: climatepolicyradar/${{ github.event.inputs.stack }}
         env:
@@ -85,7 +85,7 @@ jobs:
           fi
           echo "env=$env" >> $GITHUB_OUTPUT
       - name: Export Workflow Trace ${{ github.event.inputs.environment }}
-        uses: corentinmusard/otel-cicd-action@v2
+        uses: corentinmusard/otel-cicd-action@v4
         with:
           otlpEndpoint: https://otel.${{ steps.get-env.outputs.env }}.climatepolicyradar.org/v1/traces
           githubToken: ${{ secrets.GITHUB_TOKEN }}
