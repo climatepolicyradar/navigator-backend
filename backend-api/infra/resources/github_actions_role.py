@@ -76,6 +76,8 @@ class GitHubActionsRole(pulumi.ComponentResource):
                                         "iam:GetPolicy",
                                         "iam:GetRole",
                                         "acm:DescribeCertificate",
+                                        "ecs:DescribeServiceDeployments",
+                                        "ecs:ListServiceDeployments",
                                     ],
                                     "Effect": "Allow",
                                     "Resource": "*",
