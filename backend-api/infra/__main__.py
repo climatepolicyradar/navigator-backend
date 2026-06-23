@@ -338,7 +338,7 @@ backend_api_ecs_vespa_cloud_secret_token = aws.ssm.Parameter(
 # Container config
 primary_container = ExpressGatewayServicePrimaryContainerArgs(
     image=repository_url,
-    container_port=8080,  # @related: PORT_NUMBER
+    container_port=8888,  # @related: PORT_NUMBER
     environments=[
         ExpressGatewayServicePrimaryContainerEnvironmentArgs(name=k, value=v)
         for k, v in _create_backend_environment().items()
