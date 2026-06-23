@@ -9,6 +9,14 @@ import pulumi_aws as aws  # type: ignore
 sys.path.append(str(Path(__file__).parent.parent))
 
 from bastion.main import DEFAULT_TAGS, create_bastion
+from pulumi_aws.ecs.express_gateway_service import (
+    ExpressGatewayService,
+    ExpressGatewayServiceNetworkConfigurationArgs,
+    ExpressGatewayServicePrimaryContainerArgs,
+    ExpressGatewayServicePrimaryContainerEnvironmentArgs,
+    ExpressGatewayServicePrimaryContainerSecretArgs,
+    ExpressGatewayServiceScalingTargetArgs,
+)
 
 from resources.app_runner_service import (
     AppRunnerConfig,
@@ -29,6 +37,8 @@ CONFIG = pulumi.Config()
 target_environment = pulumi.get_stack()
 project = pulumi.get_project()
 NAME_PREFIX = f"{target_environment}-{project}"
+
+account_id = aws.get_caller_identity().account_id
 
 
 def _create_backend_environment() -> dict[str, str]:
@@ -222,3 +232,164 @@ github_actions_role = GitHubActionsRole(
 ########################################################################
 
 pulumi.export("bastion_security_group_id", CONFIG.require("vpc_security_group_bastion"))
+
+
+########################################################################
+# Reference to shared API services infra
+########################################################################
+
+ecs_infra = pulumi.StackReference(f"climatepolicyradar/ecs-infra/{target_environment}")
+aws_env_stack = pulumi.StackReference(
+    f"climatepolicyradar/aws_env/{target_environment}"
+)
+eu_west_1a_public_subnet_id = aws_env_stack.get_output("eu_west_1a_public_subnet_id")
+eu_west_1b_public_subnet_id = aws_env_stack.get_output("eu_west_1b_public_subnet_id")
+eu_west_1c_public_subnet_id = aws_env_stack.get_output("eu_west_1c_public_subnet_id")
+
+# The IAM role that allows the ECS tasks to reach the RDS instance and adds an ingress rule on
+# the existing RDS security group is managed in the families-api
+
+########################################################################
+# ECS Express Gateway service
+########################################################################
+
+ECS_NAME_PREFIX = f"{project}-api-{target_environment}"
+
+# Task role: the IAM role the *running container* assumes.
+ecs_task_role = aws.iam.Role(
+    f"{ECS_NAME_PREFIX}-ecs-task-role",
+    name=f"{ECS_NAME_PREFIX}-ecs-task-role",
+    assume_role_policy=aws.iam.get_policy_document(
+        statements=[
+            aws.iam.GetPolicyDocumentStatementArgs(
+                effect="Allow",
+                principals=[
+                    aws.iam.GetPolicyDocumentStatementPrincipalArgs(
+                        type="Service",
+                        identifiers=["ecs-tasks.amazonaws.com"],
+                    )
+                ],
+                actions=["sts:AssumeRole"],
+            )
+        ]
+    ).json,
+)
+
+# SSM access for any secrets the container reads at runtime.
+aws.iam.RolePolicy(
+    f"{ECS_NAME_PREFIX}-ecs-task-role-ssm-policy",
+    role=ecs_task_role.id,
+    policy=aws.iam.get_policy_document(
+        statements=[
+            aws.iam.GetPolicyDocumentStatementArgs(
+                effect="Allow",
+                actions=["ssm:GetParameters"],
+                resources=[
+                    f"arn:aws:ssm:eu-west-1:{account_id}:parameter/backend-api/*"
+                ],
+            )
+        ]
+    ).json,
+)
+
+aws.iam.RolePolicy(
+    f"{ECS_NAME_PREFIX}-execution-role-ssm-policy",
+    role=ecs_infra.get_output("task_execution_role_name"),
+    policy=aws.iam.get_policy_document(
+        statements=[
+            aws.iam.GetPolicyDocumentStatementArgs(
+                effect="Allow",
+                actions=["ssm:GetParameters"],
+                resources=[
+                    f"arn:aws:ssm:eu-west-1:{account_id}:parameter/backend-api/*"
+                ],
+            )
+        ]
+    ).json,
+)
+
+
+backend_api_ecs_vespa_instance_url = aws.ssm.Parameter(
+    "backend-api-ecs-vespa-instance-url",
+    name=f"/{project}-api/ECS/VESPA_INSTANCE_URL",
+    description="The URL string to connect to the vespa instance",
+    type=aws.ssm.ParameterType.SECURE_STRING,
+    # This value is managed directly in SSM
+    value="PLACEHOLDER",
+    opts=pulumi.ResourceOptions(
+        # This ignores and changed values in SSM
+        ignore_changes=["value"],
+    ),
+)
+
+backend_api_ecs_vespa_cloud_secret_token = aws.ssm.Parameter(
+    "backend-api-ecs-vespa-cloud-secret-token",
+    name=f"/{project}-api/ECS/VESPA_CLOUD_SECRET_TOKEN",
+    description="The secret token to connect to the vespa cloud instance",
+    type=aws.ssm.ParameterType.SECURE_STRING,
+    # This value is managed directly in SSM
+    value="PLACEHOLDER",
+    opts=pulumi.ResourceOptions(
+        # This ignores and changed values in SSM
+        ignore_changes=["value"],
+    ),
+)
+
+# Container config
+primary_container = ExpressGatewayServicePrimaryContainerArgs(
+    image=repository_url,
+    container_port=8080,  # @related: PORT_NUMBER
+    environments=[
+        ExpressGatewayServicePrimaryContainerEnvironmentArgs(name=k, value=v)
+        for k, v in _create_backend_environment().items()
+    ],
+    secrets=[
+        ExpressGatewayServicePrimaryContainerSecretArgs(
+            name="VESPA_INSTANCE_URL",
+            value_from=backend_api_ecs_vespa_instance_url.arn,
+        ),
+        ExpressGatewayServicePrimaryContainerSecretArgs(
+            name="VESPA_CLOUD_SECRET_TOKEN",
+            value_from=backend_api_ecs_vespa_cloud_secret_token.arn,
+        ),
+    ],
+)
+
+ecs_express_service = ExpressGatewayService(
+    f"{ECS_NAME_PREFIX}-api-ecs-express-service",
+    service_name=ECS_NAME_PREFIX,
+    cluster=ecs_infra.get_output("cluster_arn"),
+    execution_role_arn=ecs_infra.get_output("task_execution_role_arn"),
+    infrastructure_role_arn=ecs_infra.get_output("infrastructure_role_arn"),
+    task_role_arn=ecs_task_role.arn,  # service-specific
+    primary_container=primary_container,
+    health_check_path="/health",
+    cpu="1024",
+    memory="2048",
+    scaling_targets=[
+        ExpressGatewayServiceScalingTargetArgs(
+            auto_scaling_metric="AVERAGE_CPU",
+            auto_scaling_target_value=70,
+            min_task_count=2,
+            max_task_count=4,
+        ),
+    ],
+    network_configurations=[
+        ExpressGatewayServiceNetworkConfigurationArgs(
+            security_groups=[ecs_infra.get_output("alb_security_group_id")],
+            subnets=[
+                eu_west_1a_public_subnet_id,
+                eu_west_1b_public_subnet_id,
+                eu_west_1c_public_subnet_id,
+            ],
+        ),
+    ],
+)
+
+
+pulumi.export(
+    "ecs_express_service_url",
+    ecs_express_service.ingress_paths.apply(
+        lambda paths: paths[0].endpoint.removeprefix("https://") if paths else None
+    ),
+)
