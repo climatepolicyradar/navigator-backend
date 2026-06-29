@@ -79,6 +79,7 @@ class GitHubActionsRole(pulumi.ComponentResource):
                                         "ecs:DescribeServiceDeployments",
                                         "ecs:ListServiceDeployments",
                                         "ecs:DescribeServices",
+                                        "ecs:UpdateService",
                                         "ecs:UpdateExpressGatewayService",
                                         "ecs:RegisterTaskDefinition",
                                         "ecs:DescribeTaskDefinition",
