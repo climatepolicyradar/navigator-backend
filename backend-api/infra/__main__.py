@@ -41,6 +41,28 @@ NAME_PREFIX = f"{target_environment}-{project}"
 account_id = aws.get_caller_identity().account_id
 
 
+def _create_backend_environment_variables() -> dict[str, str]:
+    # Create the environment config required for the backend ecs service, trimmed down variables that are not managed in SSM
+    app_domain = CONFIG.require("app_domain")
+    BACKEND_ENV: dict[str, str] = {
+        "ENABLE_API_DOCS": CONFIG.require("enable_api_docs"),
+        "SUPERUSER_EMAIL": CONFIG.require("superuser_email"),
+        "CDN_DOMAIN": CONFIG.require("cdn_domain"),
+        "PIPELINE_BUCKET": CONFIG.require("pipeline_s3_bucket"),
+        "PUBLIC_APP_URL": f"https://{app_domain}",
+        # "VESPA_SEARCH_LIMIT": "150",  # default,
+        "VESPA_SECRETS_LOCATION": "/secrets",
+        "AWS_REGION": "eu-west-1",
+        "DEVELOPMENT_MODE": "False",
+        "DOCUMENT_CACHE_BUCKET": CONFIG.require("document_cache_bucket"),
+        "ENV": pulumi.get_stack(),
+        "API_BASE_URL": CONFIG.require("api_url"),
+        "VESPA_URL": CONFIG.require("vespa_url"),
+    }
+
+    return BACKEND_ENV
+
+
 def _create_backend_environment() -> dict[str, str]:
     # Create the environment config required for the backend service
     rds_username = CONFIG.require("rds_username")
@@ -309,6 +331,46 @@ aws.iam.RolePolicy(
 )
 
 
+# SSM Parameters for values managed directly by Pulumi config
+
+backend_api_ecs_database_url = aws.ssm.Parameter(
+    "backend-api-ecs-database-url",
+    name=f"/{project}-api/ECS/DATABASE_URL",
+    description="Postgres connection string for the backend service",
+    type=aws.ssm.ParameterType.SECURE_STRING,
+    value=pulumi.Output.all(
+        CONFIG.require("rds_username"),
+        CONFIG.require_secret("rds_password"),
+        CONFIG.require("rds_address"),
+        CONFIG.require("rds_database"),
+    ).apply(lambda args: f"postgresql://{args[0]}:{args[1]}@{args[2]}:5432/{args[3]}"),
+)
+
+backend_api_ecs_superuser_password = aws.ssm.Parameter(
+    "backend-api-ecs-superuser-password",
+    name=f"/{project}-api/ECS/SUPERUSER_PASSWORD",
+    description="Password for the backend superuser account",
+    type=aws.ssm.ParameterType.SECURE_STRING,
+    value=CONFIG.require_secret("superuser_password"),
+)
+
+backend_api_ecs_secret_key = aws.ssm.Parameter(
+    "backend-api-ecs-secret-key",
+    name=f"/{project}-api/ECS/SECRET_KEY",
+    description="Application secret key",
+    type=aws.ssm.ParameterType.SECURE_STRING,
+    value=CONFIG.require_secret("backend_secret_key"),
+)
+
+backend_api_ecs_token_secret_key = aws.ssm.Parameter(
+    "backend-api-ecs-token-secret-key",
+    name=f"/{project}-api/ECS/TOKEN_SECRET_KEY",
+    description="Application token signing key",
+    type=aws.ssm.ParameterType.SECURE_STRING,
+    value=CONFIG.require_secret("backend_token_secret_key"),
+)
+
+
 backend_api_ecs_vespa_instance_url = aws.ssm.Parameter(
     "backend-api-ecs-vespa-instance-url",
     name=f"/{project}-api/ECS/VESPA_INSTANCE_URL",
@@ -335,13 +397,31 @@ backend_api_ecs_vespa_cloud_secret_token = aws.ssm.Parameter(
     ),
 )
 
+backend_api_ecs_vespa_cert = aws.ssm.Parameter(
+    "backend-api-ecs-vespa-cert",
+    name=f"/{project}-api/ECS/VESPA_CERT",
+    description="TLS certificate for connecting to Vespa",
+    type=aws.ssm.ParameterType.SECURE_STRING,
+    value="PLACEHOLDER",
+    opts=pulumi.ResourceOptions(ignore_changes=["value"]),
+)
+
+backend_api_ecs_vespa_key = aws.ssm.Parameter(
+    "backend-api-ecs-vespa-key",
+    name=f"/{project}-api/ECS/VESPA_KEY",
+    description="TLS private key for connecting to Vespa",
+    type=aws.ssm.ParameterType.SECURE_STRING,
+    value="PLACEHOLDER",
+    opts=pulumi.ResourceOptions(ignore_changes=["value"]),
+)
+
 # Container config
 primary_container = ExpressGatewayServicePrimaryContainerArgs(
     image=repository_url,
     container_port=8888,  # @related: PORT_NUMBER
     environments=[
         ExpressGatewayServicePrimaryContainerEnvironmentArgs(name=k, value=v)
-        for k, v in _create_backend_environment().items()
+        for k, v in _create_backend_environment_variables().items()
     ],
     secrets=[
         ExpressGatewayServicePrimaryContainerSecretArgs(
@@ -351,6 +431,30 @@ primary_container = ExpressGatewayServicePrimaryContainerArgs(
         ExpressGatewayServicePrimaryContainerSecretArgs(
             name="VESPA_CLOUD_SECRET_TOKEN",
             value_from=backend_api_ecs_vespa_cloud_secret_token.arn,
+        ),
+        ExpressGatewayServicePrimaryContainerSecretArgs(
+            name="DATABASE_URL",
+            value_from=backend_api_ecs_database_url.arn,
+        ),
+        ExpressGatewayServicePrimaryContainerSecretArgs(
+            name="SUPERUSER_PASSWORD",
+            value_from=backend_api_ecs_superuser_password.arn,
+        ),
+        ExpressGatewayServicePrimaryContainerSecretArgs(
+            name="SECRET_KEY",
+            value_from=backend_api_ecs_secret_key.arn,
+        ),
+        ExpressGatewayServicePrimaryContainerSecretArgs(
+            name="TOKEN_SECRET_KEY",
+            value_from=backend_api_ecs_token_secret_key.arn,
+        ),
+        ExpressGatewayServicePrimaryContainerSecretArgs(
+            name="VESPA_CERT",
+            value_from=backend_api_ecs_vespa_cert.arn,
+        ),
+        ExpressGatewayServicePrimaryContainerSecretArgs(
+            name="VESPA_KEY",
+            value_from=backend_api_ecs_vespa_key.arn,
         ),
     ],
 )
