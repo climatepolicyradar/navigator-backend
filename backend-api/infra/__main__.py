@@ -330,6 +330,38 @@ aws.iam.RolePolicy(
     ).json,
 )
 
+# S3 access for the ECS task to read/write to the pipeline and document cache buckets.
+
+ecs_s3_access_policy = aws.iam.Policy(
+    f"{ECS_NAME_PREFIX}-s3-access-policy",
+    policy=aws.iam.get_policy_document(
+        statements=[
+            aws.iam.GetPolicyDocumentStatementArgs(
+                effect="Allow",
+                actions=["s3:PutObject"],
+                resources=[f"arn:aws:s3:::{CONFIG.require('pipeline_s3_bucket')}/*"],
+            ),
+            aws.iam.GetPolicyDocumentStatementArgs(
+                effect="Allow",
+                actions=["s3:ListBucket"],
+                resources=[f"arn:aws:s3:::{CONFIG.require('pipeline_s3_bucket')}"],
+            ),
+            # document_cache_bucket: PutObject + GetObject
+            aws.iam.GetPolicyDocumentStatementArgs(
+                effect="Allow",
+                actions=["s3:PutObject", "s3:GetObject"],
+                resources=[f"arn:aws:s3:::{CONFIG.require('document_cache_bucket')}/*"],
+            ),
+        ]
+    ).json,
+    description="Policy to allow backend ECS task role to access pipeline and document cache S3 buckets",
+)
+
+aws.iam.RolePolicyAttachment(
+    f"{ECS_NAME_PREFIX}-ecs-task-role-s3-policy-attachment",
+    role=ecs_task_role.name,
+    policy_arn=ecs_s3_access_policy.arn,
+)
 
 # SSM Parameters for values managed directly by Pulumi config
 
