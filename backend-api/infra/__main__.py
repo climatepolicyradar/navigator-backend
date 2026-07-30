@@ -504,10 +504,10 @@ ecs_express_service = ExpressGatewayService(
     memory="8192",
     scaling_targets=[
         ExpressGatewayServiceScalingTargetArgs(
-            auto_scaling_metric="AVERAGE_CPU",
-            auto_scaling_target_value=70,
-            min_task_count=2,
-            max_task_count=4,
+            auto_scaling_metric="REQUEST_COUNT_PER_TARGET",
+            auto_scaling_target_value=500,
+            min_task_count=3 if target_environment == "production" else 2,
+            max_task_count=10 if target_environment == "production" else 4,
         ),
     ],
     network_configurations=[
