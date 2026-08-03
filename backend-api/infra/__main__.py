@@ -229,17 +229,6 @@ image_identifier.apply(lambda id: pulumi.info(f"Final image identifier: {id}"))
 
 bastion = create_bastion()
 
-########################################################################
-# Create backend service
-########################################################################
-
-# Create old service
-vpc_connector = _create_backend_vpc_connector()
-
-# Create new service
-new_backend_service = create_new_backend_service(vpc_connector, image_identifier)
-pulumi.export("apprunner_service_url", new_backend_service.service.service_url)
-pulumi.export("new_apprunner_service_url", new_backend_service.service.service_url)
 
 ########################################################################
 # Create GitHub Actions role
