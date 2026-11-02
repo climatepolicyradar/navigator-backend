@@ -38,7 +38,18 @@ class GitHubActionsRole(pulumi.ComponentResource):
                                     "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
                                 },
                                 "StringLike": {
-                                    "token.actions.githubusercontent.com:sub": "repo:climatepolicyradar/*"
+                                    # Two forms, because GitHub now issues
+                                    # immutable subject claims on newly created
+                                    # repositories: the org and repo names
+                                    # carry numeric ids, as in
+                                    # `repo:climatepolicyradar@84979427/x@123`.
+                                    # Existing repositories keep the plain
+                                    # form, and the setting cannot be turned
+                                    # off, so both have to be trusted.
+                                    "token.actions.githubusercontent.com:sub": [
+                                        "repo:climatepolicyradar/*",
+                                        "repo:climatepolicyradar@84979427/*",
+                                    ]
                                 },
                             },
                             "Effect": "Allow",
