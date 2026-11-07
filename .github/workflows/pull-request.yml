@@ -111,6 +111,9 @@ jobs:
 
             data-in-api:
               - 'data-in-api/infra/**'
+
+            backend-api:
+              - 'backend-api/infra/**'
           predicate-quantifier: every
 
       - id: parse

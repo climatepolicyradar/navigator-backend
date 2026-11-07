@@ -1,13 +1,7 @@
 """An AWS Python Pulumi program"""
 
-import sys
-from pathlib import Path
-
 import pulumi  # type: ignore
 import pulumi_aws as aws  # type: ignore
-
-sys.path.append(str(Path(__file__).parent.parent))
-
 from bastion.main import create_bastion
 from pulumi_aws.ecs.express_gateway_service import (
     ExpressGatewayService,
@@ -17,7 +11,6 @@ from pulumi_aws.ecs.express_gateway_service import (
     ExpressGatewayServicePrimaryContainerSecretArgs,
     ExpressGatewayServiceScalingTargetArgs,
 )
-
 from resources.ecr_repository import ECRRepository, ECRRepositoryConfig
 from resources.github_actions_role import GitHubActionsRole
 from resources.util import validate_aws_account, validate_stack_and_branch

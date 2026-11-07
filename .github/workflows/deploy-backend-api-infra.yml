@@ -1,4 +1,4 @@
-name: Deploy backend
+name: Deploy backend-api infrastructure
 on:
   workflow_dispatch:
     inputs:
@@ -34,12 +34,15 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend
+        working-directory: backend-api/infra
     steps:
       - uses: actions/checkout@v7
       - name: configure aws credentials
         uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
+          # ci-backend-* trusts navigator-infra's repository id only (cpr-aws-iam
+          # ci-roles/fusion/repos/navigator_infra.py, BACKEND_PROJECT). This job
+          # cannot assume it until that project's repo moves to navigator-backend.
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-backend-${{ github.event.inputs.environment }}
           role-session-name: navigator-infra-deploy-backend
           aws-region: ${{ env.AWS_REGION }}
@@ -50,7 +53,6 @@ jobs:
         env:
           PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
       - name: Install dependencies
-        working-directory: frontend
         run: |
           pipx install rust-just
           pipx install uv

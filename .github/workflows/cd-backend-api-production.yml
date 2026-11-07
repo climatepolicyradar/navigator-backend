@@ -109,7 +109,7 @@ jobs:
 
       # Pushing to ECR no longer deploys anything (that was App Runner's
       # auto-deploy); the service has to be told about the new image. The
-      # service itself is created by the navigator-infra backend stack; this
+      # service itself is created by the backend-api/infra stack; this
       # only swaps the image on the existing one.
       # @see: https://github.com/marketplace/actions/amazon-ecs-deploy-express-service-action-for-github-actions
       - name: Deploy to ECS Express (production)
