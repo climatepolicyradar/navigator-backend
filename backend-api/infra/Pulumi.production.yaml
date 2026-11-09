@@ -65,5 +65,10 @@ config:
   backend:vpc_security_group_rds:
     secure: AAABAC0df5SLohyxKjX6JYP7HTkBZitnG2q3wk3Ul6CIOwgwzbpfDMW1aFA5LgQFMR5rIg==
   backend:api_url: https://api.climatepolicyradar.org
+  aws:defaultTags:
+    tags:
+      Team: fusion
+      Environment: production
+
 environment:
   - backend/production

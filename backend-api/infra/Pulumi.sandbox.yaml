@@ -58,5 +58,10 @@ config:
     secure: AAABAE5AgGzE6Hl8vM5FN50sHZw+iWeII/Yze+KadOMq8BioKOq2m1BStzz4wu+QkPwUWw==
   backend:vpc_security_group_rds:
     secure: AAABAHbJaKL9PNJtYBWpYxViXdJM0WN9cFa9ABuj0QIH/L5J21jE2+8kVu/dQSjcOqAJjw==
+  aws:defaultTags:
+    tags:
+      Team: fusion
+      Environment: sandbox
+
 environment:
   - backend/sandbox

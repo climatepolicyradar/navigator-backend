@@ -61,5 +61,9 @@ config:
   backend:vpc_security_group_rds:
     secure: AAABAJYjjEmgjgqptV0h5v/RD37dD8ztbUzbxCzBlWSwXyeWjN7m52cx+MMQG/a4f0RWag==
   backend:api_url: https://api.staging.climatepolicyradar.org
+  aws:defaultTags:
+    tags:
+      Team: fusion
+      Environment: staging
 environment:
   - backend/staging

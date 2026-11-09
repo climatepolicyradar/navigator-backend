@@ -475,10 +475,15 @@ class AppRunnerService(pulumi.ComponentResource):
         runtime_environment_secrets: Optional[Dict[str, pulumi.Output[str]]],
     ) -> aws.apprunner.Service:
         """Create AppRunner service."""
+        # explicit providers do not inherit the stack's aws:defaultTags, so the same
+        # defaults have to be passed in for us-east-1 resources to be tagged too
+        default_tags = pulumi.Config("aws").require_object("defaultTags")
+
         # Create provider for the specific region
         provider = aws.Provider(
             f"{self._name}-app-runner-provider",
             region=config.region,
+            default_tags=aws.ProviderDefaultTagsArgs(tags=default_tags["tags"]),
         )
 
         # Set resource options with the provider
