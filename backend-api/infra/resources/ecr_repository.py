@@ -32,7 +32,12 @@ class ECRRepository(pulumi.ComponentResource):
         tags: Optional[Dict[str, str]] = None,
         opts: Optional[pulumi.ResourceOptions] = None,
     ):
-        super().__init__("cpr:resources:ECRRepository", name, None, opts)
+        # The component type string is part of the URN, and children inherit it
+        # as a prefix, so renaming it makes Pulumi see every existing repository
+        # as a delete plus a create. The repositories are protected, so that
+        # surfaces as a failed preview rather than data loss, but it blocks all
+        # deployments until state is rewritten. Keep this string as it is.
+        super().__init__("pkg:index:ECRRepository", name, None, opts)
         self._name = name
         self._name_prefix = tag_name()
 
