@@ -346,8 +346,8 @@ ecs_express_service = ExpressGatewayService(
     task_role_arn=ecs_task_role.arn,  # service-specific
     primary_container=primary_container,
     health_check_path="/health",
-    cpu="4096",
-    memory="8192",
+    cpu=CONFIG.require("ecs_backend_cpu"),
+    memory=CONFIG.require("ecs_backend_memory"),
     scaling_targets=[
         ExpressGatewayServiceScalingTargetArgs(
             auto_scaling_metric="REQUEST_COUNT_PER_TARGET",

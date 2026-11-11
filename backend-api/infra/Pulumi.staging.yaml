@@ -14,6 +14,8 @@ config:
     secure: AAABADBLMbsKxtL18ADYLLi2AYUz6EGA+X5pqubH31JKr3M/bzL6xvqe+t/0tGU/ihuzDyZ/pooqaw==
   backend:ecr_uri:
     secure: AAABADnoYgW22PxanQZCNa5EN5z7WcCx+hJTFnbPfi5C3hnPwv5ucEX1VQk7E/9PMKuESRaucsNRdwkvds96lkIe8KXwL7gWtblD+f506ZtWpT4MSE6amM93FTXkHg==
+  backend:ecs_backend_cpu: "1024"
+  backend:ecs_backend_memory: "2048"
   backend:enable_api_docs: "true"
   backend:pipeline_s3_bucket:
     secure: AAABAMtnHThU06R3ExG7S3mAo6Cm0Ovtwf8b1iAjhm3zh6mk4XuVT/YXOZOK+yj0dLGnqHplmLfAOC1Non6o
