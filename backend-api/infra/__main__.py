@@ -8,7 +8,7 @@ import pulumi_aws as aws  # type: ignore
 
 sys.path.append(str(Path(__file__).parent.parent))
 
-from bastion.main import DEFAULT_TAGS, create_bastion
+from bastion.main import create_bastion
 from pulumi_aws.ecs.express_gateway_service import (
     ExpressGatewayService,
     ExpressGatewayServiceNetworkConfigurationArgs,
@@ -18,12 +18,6 @@ from pulumi_aws.ecs.express_gateway_service import (
     ExpressGatewayServiceScalingTargetArgs,
 )
 
-from resources.app_runner_service import (
-    AppRunnerConfig,
-    AppRunnerService,
-    HealthCheckConfig,
-    VpcConfig,
-)
 from resources.ecr_repository import ECRRepository, ECRRepositoryConfig
 from resources.github_actions_role import GitHubActionsRole
 from resources.util import validate_aws_account, validate_stack_and_branch
@@ -36,7 +30,6 @@ CONFIG = pulumi.Config()
 
 target_environment = pulumi.get_stack()
 project = pulumi.get_project()
-NAME_PREFIX = f"{target_environment}-{project}"
 
 account_id = aws.get_caller_identity().account_id
 
@@ -61,142 +54,6 @@ def _create_backend_environment_variables() -> dict[str, str]:
     }
 
     return BACKEND_ENV
-
-
-def _create_backend_environment() -> dict[str, str]:
-    # Create the environment config required for the backend service
-    rds_username = CONFIG.require("rds_username")
-    rds_password = CONFIG.require("rds_password")
-    rds_address = CONFIG.require("rds_address")
-    rds_database = CONFIG.require("rds_database")
-    app_domain = CONFIG.require("app_domain")
-    BACKEND_ENV: dict[str, str] = {
-        "DATABASE_URL": f"postgresql://{rds_username}:{rds_password}@{rds_address}:5432/{rds_database}",
-        "ENABLE_API_DOCS": CONFIG.require("enable_api_docs"),
-        "SUPERUSER_EMAIL": CONFIG.require("superuser_email"),
-        "SUPERUSER_PASSWORD": CONFIG.require("superuser_password"),
-        "SECRET_KEY": CONFIG.require("backend_secret_key"),
-        "TOKEN_SECRET_KEY": CONFIG.require("backend_token_secret_key"),
-        "CDN_DOMAIN": CONFIG.require("cdn_domain"),
-        "PIPELINE_BUCKET": CONFIG.require("pipeline_s3_bucket"),
-        "PUBLIC_APP_URL": f"https://{app_domain}",
-        "VESPA_CERT": CONFIG.require("vespa_cert"),
-        "VESPA_KEY": CONFIG.require("vespa_key"),
-        # "VESPA_SEARCH_LIMIT": "150",  # default
-        # "VESPA_SEARCH_MATCHES_PER_DOC": "20", # default
-        "VESPA_URL": CONFIG.require("vespa_url"),
-        "VESPA_SECRETS_LOCATION": "/secrets",
-        "AWS_REGION": "eu-west-1",
-        "DEVELOPMENT_MODE": "False",
-        "DOCUMENT_CACHE_BUCKET": CONFIG.require("document_cache_bucket"),
-        "ENV": pulumi.get_stack(),
-        "API_BASE_URL": CONFIG.require("api_url"),
-    }
-
-    return BACKEND_ENV
-
-
-def _create_backend_vpc_connector() -> aws.apprunner.VpcConnector:
-    # Create a VPC connector to allow AppRunner instances to access private services
-    vpc_connector_tags = dict(DEFAULT_TAGS)
-    vpc_connector_tags["Name"] = f"{NAME_PREFIX}-vpc-connector"
-    vpc_connector = aws.apprunner.VpcConnector(
-        f"{NAME_PREFIX}-vpc-connector",
-        vpc_connector_name=vpc_connector_tags["Name"],
-        security_groups=[CONFIG.require("vpc_security_group_backend")],
-        subnets=[
-            CONFIG.require("vpc_private_subnet_1_id"),
-            CONFIG.require("vpc_private_subnet_2_id"),
-            CONFIG.require("vpc_private_subnet_3_id"),
-        ],
-        tags=vpc_connector_tags,
-    )
-
-    return vpc_connector
-
-
-def create_new_backend_service(
-    vpc_connector: aws.apprunner.VpcConnector, image_identifier
-) -> AppRunnerService:
-    """Create a new backend service using the AppRunnerService component.
-
-    :return: The created AppRunner service component
-    :rtype: AppRunnerService
-    """
-    # Create config for the new service
-    config = AppRunnerConfig(
-        max_concurrency=int(CONFIG.require("apprunner_backend_max_concurrency")),
-        max_instances=int(CONFIG.require("apprunner_backend_max_instance_count")),
-        min_instances=int(CONFIG.require("apprunner_backend_min_instance_count")),
-        port=8888,
-        cpu="4 vCPU",
-        memory="8 GB",
-        vpc_config=VpcConfig(
-            vpc_connector_arn=vpc_connector.arn,
-            security_groups=[CONFIG.require("vpc_security_group_backend")],
-            subnets=[
-                CONFIG.require("vpc_private_subnet_1_id"),
-                CONFIG.require("vpc_private_subnet_2_id"),
-                CONFIG.require("vpc_private_subnet_3_id"),
-            ],
-        ),
-        health_check_config=HealthCheckConfig(
-            path="/health",
-            protocol="HTTP",
-        ),
-        s3_bucket_access={
-            CONFIG.require("pipeline_s3_bucket"): ["PutObject", "ListBucket"],
-            CONFIG.require("document_cache_bucket"): ["PutObject", "GetObject"],
-        },
-        auto_deploy=True,
-        ssm_access=True,
-    )
-
-    # TODO: https://linear.app/climate-policy-radar/issue/APP-584/standardise-naming-in-infra
-    def generate_secret_key(project: str, aws_service: str, name: str):
-        return f"/{project}/{aws_service}/{name}"
-
-    backend_api_apprunner_vespa_instance_url = aws.ssm.Parameter(
-        "backend-api-apprunner-vespa-instance-url",
-        name=generate_secret_key("backend-api", "apprunner", "VESPA_INSTANCE_URL"),
-        description="The URL string to connect to the vespa instance",
-        type=aws.ssm.ParameterType.SECURE_STRING,
-        # This value is managed directly in SSM
-        value="PLACEHOLDER",
-        opts=pulumi.ResourceOptions(
-            # This ignores and changed values in SSM
-            ignore_changes=["value"],
-        ),
-    )
-
-    backend_api_apprunner_vespa_cloud_secret_token = aws.ssm.Parameter(
-        "backend-api-apprunner-vespa-cloud-secret-token",
-        name=generate_secret_key(
-            "backend-api", "apprunner", "VESPA_CLOUD_SECRET_TOKEN"
-        ),
-        description="The secret token to connect to the vespa cloud instance",
-        type=aws.ssm.ParameterType.SECURE_STRING,
-        # This value is managed directly in SSM
-        value="PLACEHOLDER",
-        opts=pulumi.ResourceOptions(
-            # This ignores and changed values in SSM
-            ignore_changes=["value"],
-        ),
-    )
-
-    # Create the new service with the same configuration as the old one
-    new_backend = AppRunnerService(
-        name=NAME_PREFIX,
-        config=config,
-        image_identifier=image_identifier,
-        env_vars=_create_backend_environment(),
-        runtime_environment_secrets={
-            "VESPA_INSTANCE_URL": backend_api_apprunner_vespa_instance_url.arn,
-            "VESPA_CLOUD_SECRET_TOKEN": backend_api_apprunner_vespa_cloud_secret_token.arn,
-        },
-    )
-
-    return new_backend
 
 
 ########################################################################
