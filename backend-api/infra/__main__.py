@@ -33,6 +33,10 @@ project = pulumi.get_project()
 
 account_id = aws.get_caller_identity().account_id
 
+# Runtime service roles created here must carry the CI boundary, or the CI role from cpr-aws-iam
+# is denied creating them.
+permissions_boundary_arn = f"arn:aws:iam::{account_id}:policy/ci-boundary"
+
 
 def _create_backend_environment_variables() -> dict[str, str]:
     # Create the environment config required for the backend ecs service, trimmed down variables that are not managed in SSM
@@ -127,6 +131,7 @@ ECS_NAME_PREFIX = f"{project}-api-{target_environment}"
 ecs_task_role = aws.iam.Role(
     f"{ECS_NAME_PREFIX}-ecs-task-role",
     name=f"{ECS_NAME_PREFIX}-ecs-task-role",
+    permissions_boundary=permissions_boundary_arn,
     assume_role_policy=aws.iam.get_policy_document(
         statements=[
             aws.iam.GetPolicyDocumentStatementArgs(

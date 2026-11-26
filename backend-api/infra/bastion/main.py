@@ -113,8 +113,11 @@ def _get_bastion_ami() -> aws.ec2.AwaitableGetAmiResult:
 
 
 def _get_instance_profile_for_bastion() -> aws.iam.InstanceProfile:
+    account_id = aws.get_caller_identity().account_id
     instance_profile_role = aws.iam.Role(
         f"{NAME_PREFIX}-bastion-role",
+        # The CI role from cpr-aws-iam is denied creating a role without the CI boundary.
+        permissions_boundary=f"arn:aws:iam::{account_id}:policy/ci-boundary",
         assume_role_policy=json.dumps(
             {
                 "Version": "2012-10-17",

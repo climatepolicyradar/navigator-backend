@@ -40,8 +40,8 @@ jobs:
       - name: configure aws credentials
         uses: aws-actions/configure-aws-credentials@v6.3.0
         with:
-          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/navigator-infra-github-actions
-          role-session-name: GitHub_to_AWS_via_FederatedOIDC
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-backend-${{ github.event.inputs.environment }}
+          role-session-name: navigator-infra-deploy-backend
           aws-region: ${{ env.AWS_REGION }}
       - name: Install pulumi
         uses: pulumi/actions@v7
