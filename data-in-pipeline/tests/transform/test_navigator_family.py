@@ -11,12 +11,14 @@ from data_in_models.models import (
 )
 
 from app.extract.connectors import (
+    NavigatorDocumentStatus,
     NavigatorFamily,
 )
 from app.models import Identified
 from app.transform.navigator_family import (
     _author_label,
     _author_type_label,
+    _calculate_family_status,
     _category_label,
     _deprecated_category_label,
     _entity_type_label,
@@ -2977,3 +2979,50 @@ def test_report_type_label_returns_empty_for_non_iccn_corpus():
         corpus=NavigatorCorpusFactory.build(import_id="CCLW.corpus.i00000001.n0000"),
     )
     assert _report_type_label(family) == []
+
+
+@pytest.mark.parametrize(
+    "document_statuses, expected_status",
+    [
+        ([], NavigatorDocumentStatus.DELETED),
+        ([NavigatorDocumentStatus.PUBLISHED], NavigatorDocumentStatus.PUBLISHED),
+        ([NavigatorDocumentStatus.CREATED], NavigatorDocumentStatus.CREATED),
+        ([NavigatorDocumentStatus.DELETED], NavigatorDocumentStatus.DELETED),
+        (
+            [NavigatorDocumentStatus.CREATED, NavigatorDocumentStatus.PUBLISHED],
+            NavigatorDocumentStatus.PUBLISHED,
+        ),
+        (
+            [NavigatorDocumentStatus.DELETED, NavigatorDocumentStatus.PUBLISHED],
+            NavigatorDocumentStatus.PUBLISHED,
+        ),
+        (
+            [NavigatorDocumentStatus.DELETED, NavigatorDocumentStatus.CREATED],
+            NavigatorDocumentStatus.CREATED,
+        ),
+        (
+            [
+                NavigatorDocumentStatus.DELETED,
+                NavigatorDocumentStatus.CREATED,
+                NavigatorDocumentStatus.PUBLISHED,
+            ],
+            NavigatorDocumentStatus.PUBLISHED,
+        ),
+        (
+            [NavigatorDocumentStatus.DELETED, NavigatorDocumentStatus.DELETED],
+            NavigatorDocumentStatus.DELETED,
+        ),
+        (
+            [NavigatorDocumentStatus.CREATED, NavigatorDocumentStatus.CREATED],
+            NavigatorDocumentStatus.CREATED,
+        ),
+    ],
+)
+def test_calculate_family_status(expected_status, document_statuses):
+    test_documents = [
+        NavigatorDocumentFactory.build(document_status=status)
+        for status in document_statuses
+    ]
+    family_status = _calculate_family_status(test_documents)
+
+    assert family_status == expected_status

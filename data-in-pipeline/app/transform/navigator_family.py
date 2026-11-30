@@ -1411,6 +1411,27 @@ def _build_domain_labels(domains: list[str]) -> list[LabelRelationship]:
     ]
 
 
+def _calculate_family_status(
+    navigator_documents: list[NavigatorDocument],
+) -> NavigatorDocumentStatus | LitigationDocumentStatus:
+    """
+    Calculates the status of a family in our system based on its documents.
+    The logic for this is a copy of what is defined in the navigator-admin-backend
+    so that it matches what can be seen in the Admin Service.
+    """
+    if not navigator_documents:
+        return NavigatorDocumentStatus.DELETED
+
+    document_statuses = [doc.document_status for doc in navigator_documents]
+
+    if NavigatorDocumentStatus.PUBLISHED in document_statuses:
+        return NavigatorDocumentStatus.PUBLISHED
+    if NavigatorDocumentStatus.CREATED in document_statuses:
+        return NavigatorDocumentStatus.CREATED
+
+    return NavigatorDocumentStatus.DELETED
+
+
 # ---------------------------------------------------------------------------
 # Per-entity transforms
 # ---------------------------------------------------------------------------
