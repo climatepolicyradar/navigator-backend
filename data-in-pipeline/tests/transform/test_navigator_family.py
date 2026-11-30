@@ -11,12 +11,15 @@ from data_in_models.models import (
 )
 
 from app.extract.connectors import (
+    LitigationDocumentStatus,
+    NavigatorDocumentStatus,
     NavigatorFamily,
 )
 from app.models import Identified
 from app.transform.navigator_family import (
     _author_label,
     _author_type_label,
+    _calculate_family_status,
     _category_label,
     _deprecated_category_label,
     _entity_type_label,
@@ -1214,6 +1217,7 @@ def test_transform_navigator_family_with_laws_and_policies_corpus_type(
             "deprecated_slug": "laws-and-policies-family-slug",
             "created": "2020-01-01T00:00:00Z",
             "last_modified": "2020-01-02T00:00:00Z",
+            "status": "deleted",
         },
     )
     assert_model_list_equality(
@@ -1974,6 +1978,7 @@ def test_transform_navigator_family_with_no_published_documents():
             "deprecated_slug": "family-with-no-published-documents-slug",
             "created": "2020-01-01T00:00:00Z",
             "last_modified": "2020-01-02T00:00:00Z",
+            "status": "deleted",
         },
     )
     assert_model_list_equality(
@@ -2977,3 +2982,55 @@ def test_report_type_label_returns_empty_for_non_iccn_corpus():
         corpus=NavigatorCorpusFactory.build(import_id="CCLW.corpus.i00000001.n0000"),
     )
     assert _report_type_label(family) == []
+
+
+@pytest.mark.parametrize(
+    "document_statuses, expected_status",
+    [
+        ([], NavigatorDocumentStatus.DELETED),
+        ([NavigatorDocumentStatus.PUBLISHED], NavigatorDocumentStatus.PUBLISHED),
+        ([NavigatorDocumentStatus.CREATED], NavigatorDocumentStatus.CREATED),
+        ([NavigatorDocumentStatus.DELETED], NavigatorDocumentStatus.DELETED),
+        (
+            [NavigatorDocumentStatus.CREATED, NavigatorDocumentStatus.PUBLISHED],
+            NavigatorDocumentStatus.PUBLISHED,
+        ),
+        (
+            [NavigatorDocumentStatus.DELETED, NavigatorDocumentStatus.PUBLISHED],
+            NavigatorDocumentStatus.PUBLISHED,
+        ),
+        (
+            [NavigatorDocumentStatus.DELETED, NavigatorDocumentStatus.CREATED],
+            NavigatorDocumentStatus.CREATED,
+        ),
+        (
+            [
+                NavigatorDocumentStatus.DELETED,
+                NavigatorDocumentStatus.CREATED,
+                NavigatorDocumentStatus.PUBLISHED,
+                LitigationDocumentStatus.AWAITING_SOURCE_FILE,
+            ],
+            NavigatorDocumentStatus.PUBLISHED,
+        ),
+        (
+            [NavigatorDocumentStatus.DELETED, NavigatorDocumentStatus.DELETED],
+            NavigatorDocumentStatus.DELETED,
+        ),
+        (
+            [NavigatorDocumentStatus.CREATED, NavigatorDocumentStatus.CREATED],
+            NavigatorDocumentStatus.CREATED,
+        ),
+        (
+            [LitigationDocumentStatus.AWAITING_SOURCE_FILE],
+            LitigationDocumentStatus.AWAITING_SOURCE_FILE,
+        ),
+    ],
+)
+def test_calculate_family_status(expected_status, document_statuses):
+    test_documents = [
+        NavigatorDocumentFactory.build(document_status=status)
+        for status in document_statuses
+    ]
+    family_status = _calculate_family_status(test_documents)
+
+    assert family_status == expected_status

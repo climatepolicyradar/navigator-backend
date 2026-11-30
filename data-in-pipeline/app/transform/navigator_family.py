@@ -1411,6 +1411,29 @@ def _build_domain_labels(domains: list[str]) -> list[LabelRelationship]:
     ]
 
 
+def _calculate_family_status(
+    navigator_documents: list[NavigatorDocument],
+) -> NavigatorDocumentStatus | LitigationDocumentStatus:
+    """
+    Calculates the status of a family in our system based on its documents.
+    The logic for this is a copy of what is defined in the navigator-admin-backend
+    so that it matches what can be seen in the Admin Service.
+    """
+    if not navigator_documents:
+        return NavigatorDocumentStatus.DELETED
+
+    document_statuses = [doc.document_status for doc in navigator_documents]
+
+    if NavigatorDocumentStatus.PUBLISHED in document_statuses:
+        return NavigatorDocumentStatus.PUBLISHED
+    if NavigatorDocumentStatus.CREATED in document_statuses:
+        return NavigatorDocumentStatus.CREATED
+    if LitigationDocumentStatus.AWAITING_SOURCE_FILE in document_statuses:
+        return LitigationDocumentStatus.AWAITING_SOURCE_FILE
+
+    return NavigatorDocumentStatus.DELETED
+
+
 # ---------------------------------------------------------------------------
 # Per-entity transforms
 # ---------------------------------------------------------------------------
@@ -1554,17 +1577,8 @@ def _transform_navigator_family(
 
     """This field defines whether a document is available to be searched in Vespa.
     It is still used to filter out un-published or deleted documents in the frontend.
-    We are mapping it onto principal documents that have at least one related document
-    that has a 'PUBLISHED' status to keep the data-in-api clean. For simplicity, we do not
-    add a status if the family cannot be considered published.
     """
-    contains_published_document = [
-        doc
-        for doc in navigator_family.documents
-        if doc.document_status == NavigatorDocumentStatus.PUBLISHED
-    ]
-    if navigator_family.documents and contains_published_document:
-        attributes["status"] = NavigatorDocumentStatus.PUBLISHED.value
+    attributes["status"] = _calculate_family_status(navigator_family.documents).value
 
     labels = (
         labels
