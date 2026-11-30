@@ -11,6 +11,7 @@ from data_in_models.models import (
 )
 
 from app.extract.connectors import (
+    LitigationDocumentStatus,
     NavigatorDocumentStatus,
     NavigatorFamily,
 )
@@ -1216,6 +1217,7 @@ def test_transform_navigator_family_with_laws_and_policies_corpus_type(
             "deprecated_slug": "laws-and-policies-family-slug",
             "created": "2020-01-01T00:00:00Z",
             "last_modified": "2020-01-02T00:00:00Z",
+            "status": "deleted",
         },
     )
     assert_model_list_equality(
@@ -1976,6 +1978,7 @@ def test_transform_navigator_family_with_no_published_documents():
             "deprecated_slug": "family-with-no-published-documents-slug",
             "created": "2020-01-01T00:00:00Z",
             "last_modified": "2020-01-02T00:00:00Z",
+            "status": "deleted",
         },
     )
     assert_model_list_equality(
@@ -3005,6 +3008,7 @@ def test_report_type_label_returns_empty_for_non_iccn_corpus():
                 NavigatorDocumentStatus.DELETED,
                 NavigatorDocumentStatus.CREATED,
                 NavigatorDocumentStatus.PUBLISHED,
+                LitigationDocumentStatus.AWAITING_SOURCE_FILE,
             ],
             NavigatorDocumentStatus.PUBLISHED,
         ),
@@ -3015,6 +3019,10 @@ def test_report_type_label_returns_empty_for_non_iccn_corpus():
         (
             [NavigatorDocumentStatus.CREATED, NavigatorDocumentStatus.CREATED],
             NavigatorDocumentStatus.CREATED,
+        ),
+        (
+            [LitigationDocumentStatus.AWAITING_SOURCE_FILE],
+            LitigationDocumentStatus.AWAITING_SOURCE_FILE,
         ),
     ],
 )

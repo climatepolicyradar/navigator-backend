@@ -1428,6 +1428,8 @@ def _calculate_family_status(
         return NavigatorDocumentStatus.PUBLISHED
     if NavigatorDocumentStatus.CREATED in document_statuses:
         return NavigatorDocumentStatus.CREATED
+    if LitigationDocumentStatus.AWAITING_SOURCE_FILE in document_statuses:
+        return LitigationDocumentStatus.AWAITING_SOURCE_FILE
 
     return NavigatorDocumentStatus.DELETED
 
@@ -1575,17 +1577,8 @@ def _transform_navigator_family(
 
     """This field defines whether a document is available to be searched in Vespa.
     It is still used to filter out un-published or deleted documents in the frontend.
-    We are mapping it onto principal documents that have at least one related document
-    that has a 'PUBLISHED' status to keep the data-in-api clean. For simplicity, we do not
-    add a status if the family cannot be considered published.
     """
-    contains_published_document = [
-        doc
-        for doc in navigator_family.documents
-        if doc.document_status == NavigatorDocumentStatus.PUBLISHED
-    ]
-    if navigator_family.documents and contains_published_document:
-        attributes["status"] = NavigatorDocumentStatus.PUBLISHED.value
+    attributes["status"] = _calculate_family_status(navigator_family.documents).value
 
     labels = (
         labels

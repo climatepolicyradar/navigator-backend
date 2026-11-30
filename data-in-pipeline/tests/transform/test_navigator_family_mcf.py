@@ -882,6 +882,7 @@ def test_transform_navigator_family_with_multilateral_climate_fund_guidance(
                     "deprecated_slug": "mcf-guidance-family-slug",
                     "created": "2020-01-01T00:00:00Z",
                     "last_modified": "2020-01-02T00:00:00Z",
+                    "status": "deleted",
                 },
             )
         ],
