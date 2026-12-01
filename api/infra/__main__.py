@@ -609,6 +609,8 @@ navigator_backend_github_actions_deploy = aws.iam.Role(
                             "rds:ModifyDBInstance",
                             "rds:Describe*",
                             "rds:ListTagsForResource",
+                            "rds:AddTagsToResource",
+                            "rds:RemoveTagsFromResource",
                             "rds:EnableHttpEndpoint",
                             "rds:DisableHttpEndpoint",
                         ],
@@ -632,10 +634,12 @@ navigator_backend_github_actions_deploy = aws.iam.Role(
                             "iam:ListRolePolicies",
                             "iam:ListRoleTags",
                             "iam:TagRole",
+                            "iam:UntagRole",
                         ],
                         effect="Allow",
                         resources=[
                             f"arn:aws:iam::{account_id}:role/data-in-pipeline-*",
+                            f"arn:aws:iam::{account_id}:role/prefect-data-in-pipeline-*",
                             f"arn:aws:iam::{account_id}:role/data-in-api-*",
                             f"arn:aws:iam::{account_id}:role/families-api-*",
                             f"arn:aws:iam::{account_id}:role/concepts-api-*",
@@ -644,7 +648,32 @@ navigator_backend_github_actions_deploy = aws.iam.Role(
                     ),
                     aws.iam.GetPolicyDocumentStatementArgs(
                         actions=[
+                            "iam:CreatePolicy",
+                            "iam:CreatePolicyVersion",
+                            "iam:DeletePolicy",
+                            "iam:DeletePolicyVersion",
+                            "iam:GetPolicy",
+                            "iam:GetPolicyVersion",
+                            "iam:ListPolicyTags",
+                            "iam:ListPolicyVersions",
+                            "iam:TagPolicy",
+                            "iam:UntagPolicy",
+                        ],
+                        effect="Allow",
+                        resources=[
+                            f"arn:aws:iam::{account_id}:policy/data-in-pipeline-*",
+                            f"arn:aws:iam::{account_id}:policy/data-in-api-*",
+                            f"arn:aws:iam::{account_id}:policy/families-api-*",
+                            f"arn:aws:iam::{account_id}:policy/concepts-api-*",
+                            f"arn:aws:iam::{account_id}:policy/geographies-api-*",
+                            f"arn:aws:iam::{account_id}:policy/data-in-pipeline-load-api-*",
+                        ],
+                    ),
+                    aws.iam.GetPolicyDocumentStatementArgs(
+                        actions=[
                             "ssm:ListTagsForResource",
+                            "ssm:AddTagsToResource",
+                            "ssm:RemoveTagsFromResource",
                         ],
                         effect="Allow",
                         resources=[
@@ -699,6 +728,7 @@ navigator_backend_github_actions_deploy = aws.iam.Role(
                         effect="Allow",
                         resources=[
                             f"arn:aws:ec2:eu-west-1:{account_id}:security-group/*",
+                            f"arn:aws:ec2:eu-west-1:{account_id}:vpc-endpoint/*",
                         ],
                     ),
                     aws.iam.GetPolicyDocumentStatementArgs(
@@ -709,11 +739,16 @@ navigator_backend_github_actions_deploy = aws.iam.Role(
                             "ecs:CreateExpressGatewayService",
                             "ecs:UpdateExpressGatewayService",
                             "ecs:DeleteExpressGatewayService",
+                            "ecs:ListTagsForResource",
+                            "ecs:TagResource",
+                            "ecs:UntagResource",
                         ],
                         effect="Allow",
                         resources=[
                             f"arn:aws:ecs:eu-west-1:{account_id}:service/api-services-*/*",
                             f"arn:aws:ecs:eu-west-1:{account_id}:service/data-in-pipeline-load-api-*/*",
+                            f"arn:aws:ecs:eu-west-1:{account_id}:express-gateway-service/api-services-*/*",
+                            f"arn:aws:ecs:eu-west-1:{account_id}:express-gateway-service/data-in-pipeline-load-api-*/*",
                         ],
                     ),
                     aws.iam.GetPolicyDocumentStatementArgs(
@@ -721,6 +756,7 @@ navigator_backend_github_actions_deploy = aws.iam.Role(
                             "ecs:CreateCluster",
                             "ecs:DeleteCluster",
                             "ecs:DescribeClusters",
+                            "ecs:ListTagsForResource",
                             "ecs:TagResource",
                             "ecs:UntagResource",
                         ],
