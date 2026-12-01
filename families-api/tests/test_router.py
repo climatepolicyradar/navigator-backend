@@ -6,12 +6,14 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.models import (
+    Collection,
     FamilyDocument,
     FamilyDocumentStatus,
     FamilyPublic,
     Language,
     PhysicalDDocumentLanguageLink,
     PhysicalDocument,
+    Slug,
 )
 from app.router import APIListResponse, ConceptPublic
 
@@ -469,3 +471,114 @@ def test_read_family_prefers_user_entered_document_languages(
     [document] = response.json()["data"]["documents"]
     assert document["languages"] == expected
     assert document["language"] == expected[0]
+
+
+SLUG_ORDER_CASES = [
+    pytest.param(
+        [("older-slug", datetime(2024, 1, 1)), ("newer-slug", datetime(2025, 1, 1))],
+        "newer-slug",
+        id="newest-inserted-last",
+    ),
+    pytest.param(
+        [("newer-slug", datetime(2025, 1, 1)), ("older-slug", datetime(2024, 1, 1))],
+        "newer-slug",
+        id="newest-inserted-first",
+    ),
+    pytest.param(
+        [("tied-b", datetime(2024, 1, 9)), ("tied-a", datetime(2024, 1, 9))],
+        "tied-a",
+        id="tie-broken-by-name",
+    ),
+]
+
+
+def make_slugs(
+    slugs: list[tuple[str, datetime]],
+    family_import_id: str | None = None,
+    family_document_import_id: str | None = None,
+    collection_import_id: str | None = None,
+) -> list[Slug]:
+    return [
+        Slug(
+            name=name,
+            family_import_id=family_import_id,
+            family_document_import_id=family_document_import_id,
+            collection_import_id=collection_import_id,
+            created=created,
+        )
+        for name, created in slugs
+    ]
+
+
+@pytest.mark.parametrize(("slugs", "expected"), SLUG_ORDER_CASES)
+def test_read_document_returns_newest_slug_with_name_as_tie_breaker(
+    client: TestClient,
+    session: Session,
+    make_family,
+    slugs: list[tuple[str, datetime]],
+    expected: str,
+):
+    (corpus_type, corpus, family, family_document, physical_document) = make_family(1)
+    family_document.unparsed_slug = make_slugs(
+        slugs, family_document_import_id=family_document.import_id
+    )
+
+    session.add_all([corpus_type, corpus, family, family_document, physical_document])
+    session.commit()
+    # Reload the slugs from the DB so the relationship's order_by is applied
+    session.expire(family_document, ["unparsed_slug"])
+
+    response = client.get(f"/families/documents/{family_document.import_id}")
+
+    assert response.status_code == HTTPStatus.OK
+    assert response.json()["data"]["slug"] == expected
+
+
+@pytest.mark.parametrize(("slugs", "expected"), SLUG_ORDER_CASES)
+def test_read_family_returns_newest_slug_with_name_as_tie_breaker(
+    client: TestClient,
+    session: Session,
+    make_family,
+    slugs: list[tuple[str, datetime]],
+    expected: str,
+):
+    (corpus_type, corpus, family, family_document, physical_document) = make_family(1)
+    family.unparsed_slug = make_slugs(slugs, family_import_id=family.import_id)
+
+    session.add_all([corpus_type, corpus, family, family_document, physical_document])
+    session.commit()
+    # Reload the slugs from the DB so the relationship's order_by is applied
+    session.expire(family, ["unparsed_slug"])
+
+    response = client.get(f"/families/{family.import_id}")
+
+    assert response.status_code == HTTPStatus.OK
+    assert response.json()["data"]["slug"] == expected
+
+
+@pytest.mark.parametrize(("slugs", "expected"), SLUG_ORDER_CASES)
+def test_read_collection_returns_newest_slug_with_name_as_tie_breaker(
+    client: TestClient,
+    session: Session,
+    slugs: list[tuple[str, datetime]],
+    expected: str,
+):
+    collection = Collection(
+        import_id="collection_1",
+        title="Test collection",
+        description="Test collection",
+        valid_metadata={},
+    )
+    collection.unparsed_slug = make_slugs(
+        slugs, collection_import_id=collection.import_id
+    )
+
+    session.add(collection)
+    session.commit()
+    # Reload the slugs from the DB so the relationship's order_by is applied
+    session.expire(collection, ["unparsed_slug"])
+
+    response = client.get(f"/families/collections/{collection.import_id}")
+
+    assert response.status_code == HTTPStatus.OK
+    assert response.json()["data"]["slug"] == expected
