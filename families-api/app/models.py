@@ -98,12 +98,21 @@ class Slug(SQLModel, table=True):
         index=True, foreign_key="family.import_id", nullable=True
     )
     family_document_import_id: str | None = Field(
-        index=True, unique=True, foreign_key="family_document.import_id", nullable=True
+        index=True, foreign_key="family_document.import_id", nullable=True
     )
     collection_import_id: str | None = Field(
-        index=True, unique=True, foreign_key="collection.import_id", nullable=True
+        index=True, foreign_key="collection.import_id", nullable=True
     )
     created: datetime = Field(default_factory=datetime.now)
+
+
+def slug_order():
+    """Order an entity's slugs so the newest comes first, with the name as a tie-breaker
+    since many slugs share a created timestamp from various bulk imports.
+    The name is compared in byte order ("C" collation) so the result doesn't
+    depend on the database's locale.
+    """
+    return [Slug.created.desc(), Slug.name.collate("C").asc()]  # type: ignore
 
 
 # endregion
@@ -178,7 +187,7 @@ class Collection(CollectionBase, table=True):
         back_populates="unparsed_collections", link_model=CollectionFamilyLink
     )
     unparsed_slug: list["Slug"] = Relationship(
-        sa_relationship_kwargs={"order_by": lambda: Slug.created.desc()}  # type: ignore
+        sa_relationship_kwargs={"order_by": slug_order}
     )
 
 
@@ -285,7 +294,7 @@ class Family(FamilyBase, table=True):
         back_populates="families", link_model=FamilyGeographyLink
     )
     unparsed_slug: list[Slug] = Relationship(
-        sa_relationship_kwargs={"order_by": lambda: Slug.created.desc()}  # type: ignore
+        sa_relationship_kwargs={"order_by": slug_order}
     )
     unparsed_metadata: FamilyMetadata | None = Relationship()
     unparsed_events: list[FamilyEvent] = Relationship(back_populates="family")
@@ -465,7 +474,9 @@ class FamilyDocument(FamilyDocumentBase, table=True):
     valid_metadata: dict[str, Any] | None = Field(
         default_factory=None, sa_column=Column(JSONB)
     )
-    unparsed_slug: list[Slug] = Relationship()
+    unparsed_slug: list[Slug] = Relationship(
+        sa_relationship_kwargs={"order_by": slug_order}
+    )
 
     @staticmethod
     def eager_loaded_select():
