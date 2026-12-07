@@ -4,32 +4,46 @@
 
 The bastion lives in the internal-tools repo, in
 [`tools/bastion`](https://github.com/climatepolicyradar/internal-tools/tree/main/tools/bastion).
-This stack allows it to reach the Aurora cluster on 5432.
+It is SSM-only: there is no SSH and nothing to run on the box. This stack adds
+the security group rules that let it reach the Aurora cluster on 5432.
 
-1. Follow the "Connecting to Aurora" steps in the bastion README to open the
-   port forward. It listens on local port 5434.
+You need the `session-manager-plugin`, `jq`, and AWS credentials for the
+environment.
 
-2. When the two terminals open, copy the following socat command into the
-   terminal window with the ASCII text (ignoring the one it recommends you to
-   use):
+1. Open a port forward from local port 5434 to Aurora, through the bastion. Run
+   this in its own terminal and leave it running:
 
    ```bash
-   # Where ${ENVIRONMENT} is the AWS environment
-   # Look in AWS Aurora console for the writer cluster endpoint to replace
-   # XXXXXXXXXXXX
-   socat TCP-LISTEN:5432,reuseaddr,fork TCP4:data-in-pipeline-${ENVIRONMENT}-aurora-cluster.cluster-XXXXXXXXXXXX.eu-west-1.rds.amazonaws.com:5432
+   # Where ENVIRONMENT is staging or production
+   export AWS_PROFILE=${ENVIRONMENT}
+
+   BASTION=$(pulumi stack output bastion.id --stack climatepolicyradar/bastion/${ENVIRONMENT})
+   AURORA_HOST=$(pulumi stack output data-in-pipeline-${ENVIRONMENT}-aurora-endpoint \
+     --stack climatepolicyradar/data-in-pipeline/${ENVIRONMENT})
+
+   aws ssm start-session --region eu-west-1 --target "${BASTION}" \
+     --document-name AWS-StartPortForwardingSessionToRemoteHost \
+     --parameters "{\"host\":[\"${AURORA_HOST}\"],\"portNumber\":[\"5432\"],\"localPortNumber\":[\"5434\"]}"
    ```
 
-3. Connect to Aurora by typing the following into a new terminal window
+2. In a new terminal, connect as the master user. RDS manages the master
+   password in Secrets Manager, so read the username and password from there:
 
    ```bash
-   export PGPORT=5434
-   export PGUSER=data_in_pipeline
-   export PGDATABASE=data_in_pipeline_load
+   export AWS_PROFILE=${ENVIRONMENT}
+
+   SECRET=$(aws secretsmanager get-secret-value --region eu-west-1 \
+     --secret-id "$(pulumi stack output aurora-read-replica-db-secrets-secret-arn \
+       --stack climatepolicyradar/data-in-pipeline/${ENVIRONMENT})" \
+     --query SecretString --output text)
+
    export PGHOST=localhost
-   export PGPASSWORD=GET_THIS_FROM_THE_PULUMI_CONFIG
+   export PGPORT=5434
+   export PGUSER=$(jq -r .username <<<"${SECRET}")
+   export PGPASSWORD=$(jq -r .password <<<"${SECRET}")
+   export PGDATABASE=$(pulumi config get db_name --stack climatepolicyradar/data-in-pipeline/${ENVIRONMENT})
    psql
    ```
 
-   You should see the connection accepted in the terminal running the port
-   forward.
+   The terminal running the port forward prints
+   `Connection accepted for session` when psql connects.
