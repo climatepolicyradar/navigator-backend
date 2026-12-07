@@ -968,7 +968,6 @@ pulumi.export(
     "prefect_runtime_environment_variables",
     {
         "API_BASE_URL": config.require("api_base_url"),
-        "DATA_IN_PIPELINE_LOAD_API_URL": load_api_base_url,
         "DISABLE_OTEL_LOGGING": config.require("disable_otel_logging"),
         "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
         "OTEL_EXPORTER_OTLP_ENDPOINT": prefect_otel_endpoint,
