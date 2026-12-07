@@ -3,13 +3,11 @@ import io
 import itertools
 import json
 from datetime import datetime
-from typing import Any, Literal, cast
+from typing import Literal
 
 from data_in_models.models import Document
 from prefect import flow, task
-from prefect.futures import PrefectFuture
 from prefect.runtime import flow_run, task_run
-from prefect.task_runners import TaskRunner, ThreadPoolTaskRunner
 from returns.result import Failure, Success
 
 from app.bootstrap_telemetry import get_logger, pipeline_metrics
@@ -23,18 +21,11 @@ from app.extract.connectors import (
 from app.extract.enums import CheckPointStorageType
 from app.identify.navigator_family import identify_navigator_families
 from app.load.aws_bucket import upload_to_s3
-from app.load.load import load_to_db
 from app.models import ExtractedEnvelope, Identified, PipelineResult
 from app.pipeline_metrics import ErrorType, Operation, PipelineType, Status
-from app.run_db_migrations.run_db_migrations import run_db_migrations
 from app.transform.models import TransformWarning
 from app.transform.navigator_family import transform_navigator_family
 from app.util import SlackNotify, get_s3_client
-
-LOAD_TASK_RUNNER = cast(
-    TaskRunner[PrefectFuture[Any]],
-    ThreadPoolTaskRunner(max_workers=1),
-)
 
 
 def generate_s3_cache_key(step: Literal["extract", "identify", "transform"]) -> str:
@@ -45,14 +36,6 @@ def generate_s3_cache_key(step: Literal["extract", "identify", "transform"]) -> 
 # ---------------------------------------------------------------------
 #  ETL TASKS
 # ---------------------------------------------------------------------
-
-
-@task(log_prints=True)
-def run_db_migrations_task():
-    """Run migrations against the load-api database."""
-    _LOGGER = get_logger()
-    _LOGGER.info("Running migrations against the load-api database")
-    run_db_migrations()
 
 
 @task(log_prints=True)
@@ -268,206 +251,12 @@ def transform(
     return all_transformed, errors
 
 
-@task(
-    log_prints=True,
-    retries=2,
-    retry_delay_seconds=[5, 10],
-    tags=["load-api-write-concurrency-limit"],
-)
-@pipeline_metrics.track(operation=Operation.LOAD)
-def load_batch(
-    transformed: list[Document],
-) -> str | Exception:
-    """Load a batch of documents to the database.
-
-    This task includes automatic retries for transient failures.
-
-    :param documents: Batch of documents to load
-    :return: List of document IDs or Exception if the batch fails
-    """
-    return load_to_db(transformed)
-
-
-@task(log_prints=True)
-def create_batches(
-    documents: list[Document], batch_size: int = 500
-) -> list[list[Document]]:
-    """Split documents into batches for parallel loading.
-
-    :param documents: All documents to be batched
-    :param batch_size: Number of documents per batch
-    :return: List of document batches
-    """
-    _LOGGER = get_logger()
-    batches = [
-        documents[i : i + batch_size] for i in range(0, len(documents), batch_size)
-    ]
-    _LOGGER.info(
-        f"Created {len(batches)} batches of size {batch_size} from {len(documents)} documents"
-    )
-    return batches
-
-
-@task(log_prints=True)
-def upload_report(
-    document_batches: list[list[Document]],
-    load_results: list[str | Exception],
-    run_id: str,
-) -> None:
-    """Upload report of what was processed in this run."""
-    _LOGGER = get_logger()
-
-    report = {
-        "run_id": run_id,
-        "total_batches": len(document_batches),
-        "total_documents": sum(len(batch) for batch in document_batches),
-        "successful_batches": sum(
-            1 for r in load_results if not isinstance(r, Exception)
-        ),
-        "failed_batches": sum(1 for r in load_results if isinstance(r, Exception)),
-    }
-
-    upload_to_s3(
-        json.dumps(report),
-        bucket="cpr-cache",
-        key=f"pipelines/data-in-pipeline/navigator_family/{run_id}-load-report.json",
-    )
-
-    _LOGGER.info(f"Uploaded load report for {report['total_documents']} documents")
-
-
-@task(log_prints=True)
-def check_load_results(batched_results: list[str | Exception]) -> bool:
-    """Check if all batches loaded successfully.
-
-    :param batched_results: Results from batch load operations
-    :return: True if all batches succeeded, False otherwise
-    """
-    _LOGGER = get_logger()
-
-    errors = [r for r in batched_results if isinstance(r, Exception)]
-
-    if errors:
-        _LOGGER.error(
-            f"Load failed for {len(errors)} out of {len(batched_results)} batches"
-        )
-        for error in errors:
-            _LOGGER.error(f"Batch error: {error}")
-            pipeline_metrics.record_error(Operation.LOAD, ErrorType.STORAGE)
-        return False
-
-    _LOGGER.info(f"All {len(batched_results)} batches loaded successfully")
-    return True
-
-
-def load_db(documents: list[Document], batch_size: int, run_id: str) -> int:
-    """Batch and Load Documents to the Database."""
-    _LOGGER = get_logger()
-    _LOGGER.info(
-        f"Starting batched load: {len(documents)} documents, batch_size={batch_size}"
-    )
-
-    document_batches = create_batches(documents, batch_size)
-    load_results = load_batch.map(document_batches)
-
-    # Prefect resolves mapped task results before invoking tasks.
-    # Pyright sees PrefectFutureList here, but runtime value is list[str | Exception].
-    all_succeeded = check_load_results(load_results)  # type: ignore[reportArgumentType]
-
-    if not all_succeeded:
-        pipeline_metrics.record_processed(PipelineType.FAMILY, Status.FAILURE)
-        raise Exception("One or more batches failed to load")
-
-    pipeline_metrics.record_processed(PipelineType.FAMILY, Status.SUCCESS)
-
-    # Prefect resolves mapped task results before invoking tasks.
-    # Pyright sees PrefectFutureList here, but runtime value is list[str | Exception].
-    upload_report(document_batches, load_results, run_id)  # type: ignore[reportArgumentType]
-
-    _LOGGER.info("Database load completed successfully!")
-
-    return len(document_batches)
-
-
-@task(log_prints=True)
-@pipeline_metrics.track(operation=Operation.EXTRACT)
-def read_documents_from_s3(bucket_name: str, s3_prefix: str) -> list[Document]:
-    """Read every document from the .jsonl files under an S3 prefix."""
-
-    logger = get_logger()
-    client = get_s3_client()
-
-    prefix = s3_prefix.strip("/")
-    if not prefix:
-        raise ValueError("s3_prefix must not be empty")
-
-    keys: list[str] = [
-        obj["Key"]
-        for page in client.get_paginator("list_objects_v2").paginate(
-            Bucket=bucket_name, Prefix=f"{prefix}/"
-        )
-        for obj in page.get("Contents", [])
-        if obj["Key"].endswith(".jsonl")
-    ]
-
-    documents: list[Document] = [
-        Document.model_validate_json(line)
-        for key in keys
-        for line in client.get_object(Bucket=bucket_name, Key=key)["Body"].iter_lines()
-        if line.strip()
-    ]
-
-    logger.info(
-        f"Read {len(documents)} documents from {len(keys)} jsonl files "
-        f"under s3://{bucket_name}/{prefix}"
-    )
-    return documents
-
-
 # ---------------------------------------------------------------------
 #  FLOW ORCHESTRATION
 # ---------------------------------------------------------------------
 @flow(
     log_prints=True,
     on_failure=[SlackNotify.message],
-    task_runner=LOAD_TASK_RUNNER,
-)
-@pipeline_metrics.track(
-    pipeline_type=PipelineType.FAMILY, scope="batch", flush_on_exit=True
-)
-def data_in__load_db(
-    bucket_name: str,
-    s3_prefix: str,
-    batch_size: int = 500,
-) -> None:
-    """Load documents to the database from the snowflake export."""
-
-    logger = get_logger()
-    logger.info(f"S3 to DB load started for s3://{bucket_name}/{s3_prefix}")
-
-    flow_name: str = flow_run.get_name() or "unknown"
-    pipeline_metrics.set_flow_run_name(flow_name)
-
-    run_db_migrations_task()
-
-    documents = read_documents_from_s3(bucket_name, s3_prefix)
-    pipeline_metrics.log_run_info(PipelineType.FAMILY, len(documents), flow_name)
-
-    batches_loaded_count: int = load_db(
-        documents=documents,
-        batch_size=batch_size,
-        run_id=flow_name,
-    )
-    logger.info(
-        f"Data In Load DB flow completed successfully! "
-        f"Loaded {batches_loaded_count} batches."
-    )
-
-
-@flow(
-    log_prints=True,
-    on_failure=[SlackNotify.message],
-    task_runner=LOAD_TASK_RUNNER,
 )
 @pipeline_metrics.track(
     pipeline_type=PipelineType.FAMILY, scope="batch", flush_on_exit=True
@@ -485,9 +274,6 @@ def data_in_pipeline(
         2. Identify their source type.
         3. Transform to target schema.
         4. Load transformed documents to S3 cache.
-
-    Loading into the database is handled separately by the `data_in__load_db`
-    flow, which reads the Snowflake export from S3.
     """
     _LOGGER = get_logger()
     _LOGGER.info("ETL pipeline started")

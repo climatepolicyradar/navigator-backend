@@ -58,7 +58,6 @@ def _envelope(import_id: str) -> ExtractedEnvelope:
 @pytest.fixture
 def pipeline_mocks():
     with (
-        patch("app.navigator_family_etl_pipeline.run_db_migrations"),
         patch("app.navigator_family_etl_pipeline.upload_to_s3"),
         patch("app.navigator_family_etl_pipeline.NavigatorConnector") as connector,
         patch("app.navigator_family_etl_pipeline.cache_jsonl_to_s3") as cache_jsonl,
