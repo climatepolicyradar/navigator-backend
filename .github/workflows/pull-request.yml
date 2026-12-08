@@ -185,7 +185,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/navigator-backend-github-actions-deploy
+          # backend-api's stack (project `backend`) has its own CI role in cpr-aws-iam.
+          role-to-assume: ${{ matrix.service == 'backend-api' && format('arn:aws:iam::{0}:role/ci/ci-backend-{1}', secrets.AWS_ACCOUNT_ID, matrix.environment) || format('arn:aws:iam::{0}:role/navigator-backend-github-actions-deploy', secrets.AWS_ACCOUNT_ID) }}
           role-session-name: GitHub_Pulumi_preview_staging
           aws-region: eu-west-1
       - uses: astral-sh/setup-uv@v7
@@ -226,7 +227,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/navigator-backend-github-actions-deploy
+          # backend-api's stack (project `backend`) has its own CI role in cpr-aws-iam.
+          role-to-assume: ${{ matrix.service == 'backend-api' && format('arn:aws:iam::{0}:role/ci/ci-backend-{1}', secrets.AWS_ACCOUNT_ID, matrix.environment) || format('arn:aws:iam::{0}:role/navigator-backend-github-actions-deploy', secrets.AWS_ACCOUNT_ID) }}
           role-session-name: GitHub_to_AWS_via_FederatedOIDC_staging
           aws-region: eu-west-1
       - uses: astral-sh/setup-uv@v7

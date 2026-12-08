@@ -40,9 +40,8 @@ jobs:
       - name: configure aws credentials
         uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
-          # ci-backend-* trusts navigator-infra's repository id only (cpr-aws-iam
-          # ci-roles/fusion/repos/navigator_infra.py, BACKEND_PROJECT). This job
-          # cannot assume it until that project's repo moves to navigator-backend.
+          # ci-backend-* trusts this repository from climatepolicyradar/cpr-aws-iam#42;
+          # until that is applied it trusts navigator-infra only.
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-backend-${{ github.event.inputs.environment }}
           role-session-name: navigator-infra-deploy-backend
           aws-region: ${{ env.AWS_REGION }}
