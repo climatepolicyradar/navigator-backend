@@ -201,6 +201,8 @@ jobs:
           just test-infra "${{ matrix.service }}" "${{ matrix.environment }}"
         env:
           PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+          DEPLOY_FROM_MAIN_BRANCH_ONLY: false
+          DEPLOY_TO_PROD_STACK_ALLOWED: true
 
   dependabot:
     name: Dependabot Auto-pilot
@@ -243,6 +245,8 @@ jobs:
           just deploy-infra "${{ matrix.service }}" "${{ matrix.environment }}"
         env:
           PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+          DEPLOY_FROM_MAIN_BRANCH_ONLY: false
+          DEPLOY_TO_PROD_STACK_ALLOWED: true
 
   deploy:
     needs: [changes, test, no-mixed-infra-and-code]
