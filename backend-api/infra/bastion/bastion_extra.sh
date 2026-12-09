@@ -8,13 +8,13 @@ function retry {
 	local n=1
 	local max=5
 	local delay=20
-	while [ "$n" -le "$max" ]; do
+	while [[ ${n} -le ${max} ]]; do
 		"$@" && break
-		if [[ $n -eq $max ]]; then
-			write_error "The command '$*' has failed after $n attempts."
+		if [[ ${n} -eq ${max} ]]; then
+			write_error "The command '$*' has failed after ${n} attempts."
 		else
-			echo "Command '$*' failed on attempt $n/$max."
-			sleep $delay
+			echo "Command '$*' failed on attempt ${n}/${max}."
+			sleep "${delay}"
 		fi
 		((n++))
 	done
@@ -63,5 +63,5 @@ EOF
 
 mkdir /home/ssm-user/bin
 tee /home/ssm-user/.bashrc <<EOF
-export PATH=/home/ssm-user/bin:$PATH
+export PATH=/home/ssm-user/bin:${PATH}
 EOF

@@ -1,9 +1,8 @@
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Any
 
 import pulumi  # type: ignore
 import pulumi_aws as aws  # type: ignore
-
 from resources.util import tag_name
 
 
@@ -29,8 +28,8 @@ class ECRRepository(pulumi.ComponentResource):
         self,
         name: str,
         config: ECRRepositoryConfig,
-        tags: Optional[Dict[str, str]] = None,
-        opts: Optional[pulumi.ResourceOptions] = None,
+        tags: dict[str, str] | None = None,
+        opts: pulumi.ResourceOptions | None = None,
     ):
         # The component type string is part of the URN, and children inherit it
         # as a prefix, so renaming it makes Pulumi see every existing repository
@@ -56,7 +55,7 @@ class ECRRepository(pulumi.ComponentResource):
         self.repository = self._create_ecr_repo(config, opts)
 
         # Create Standard ECR Lifecycle Policy
-        outputs: Dict[str, Any] = {
+        outputs: dict[str, Any] = {
             "repository_url": self.repository.repository_url,
             "repository_arn": self.repository.arn,
         }
@@ -68,7 +67,7 @@ class ECRRepository(pulumi.ComponentResource):
         self.register_outputs(outputs)
 
     def _create_ecr_repo(
-        self, config: ECRRepositoryConfig, opts: Optional[pulumi.ResourceOptions] = None
+        self, config: ECRRepositoryConfig, opts: pulumi.ResourceOptions | None = None
     ) -> aws.ecr.Repository:
         # Allow user options to override our defaults.
         resource_opts = pulumi.ResourceOptions.merge(
@@ -86,7 +85,7 @@ class ECRRepository(pulumi.ComponentResource):
         )
 
     def _create_lifecycle_policy(
-        self, config: ECRRepositoryConfig, opts: Optional[pulumi.ResourceOptions] = None
+        self, config: ECRRepositoryConfig, opts: pulumi.ResourceOptions | None = None
     ) -> aws.ecr.LifecyclePolicy:
         resource_opts = pulumi.ResourceOptions.merge(
             pulumi.ResourceOptions(parent=self),

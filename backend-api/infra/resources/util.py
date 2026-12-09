@@ -2,14 +2,14 @@ import os
 import subprocess  # nosec: B404
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Dict, List, Optional, Tuple, TypedDict
+from typing import Any, TypedDict
 from urllib.parse import urlparse
 
 import pulumi  # type: ignore
 import pulumi_aws as aws  # type: ignore
 
 
-def parse_hostname(hostname_url: str) -> Tuple[str, str]:
+def parse_hostname(hostname_url: str) -> tuple[str, str]:
     """Parse a hostname URL into domain and subdomain.
 
     :param hostname_url: Full hostname URL (e.g. https://ccc.staging.climatepolicyradar.org/)
@@ -24,7 +24,8 @@ def parse_hostname(hostname_url: str) -> Tuple[str, str]:
     # Split into parts
     parts = full_domain.split(".")
 
-    if len(parts) <= 2:
+    parts_count = 2
+    if len(parts) <= parts_count:
         # Simple domain like example.com
         return (".".join(parts), "")
     elif parts[-2] == "climatepolicyradar":
@@ -68,6 +69,7 @@ def get_active_branch() -> str:
                 "branch",
                 "--show-current",
             ],
+            check=False,
             capture_output=True,
         )
         .stdout.decode("utf-8")
@@ -85,7 +87,7 @@ def is_branch_dirty() -> bool:
         return False
     return (
         subprocess.run(  # nosec: B603, B607
-            ["git", "status", "--porcelain"], capture_output=True
+            ["git", "status", "--porcelain"], check=False, capture_output=True
         ).stdout.decode("utf-8")
         != ""
     )
@@ -158,7 +160,7 @@ class HeaderConfig:
     """Configuration for headers in policies."""
 
     behaviour: BehaviourOptions
-    items: Optional[List[str]] = None
+    items: list[str] | None = None
 
 
 @dataclass
@@ -166,7 +168,7 @@ class CookieConfig:
     """Configuration for cookies in policies."""
 
     behaviour: BehaviourOptions
-    items: Optional[List[str]] = None
+    items: list[str] | None = None
 
 
 @dataclass
@@ -174,22 +176,22 @@ class QueryStringConfig:
     """Configuration for query strings in policies."""
 
     behaviour: BehaviourOptions
-    items: Optional[List[str]] = None
+    items: list[str] | None = None
 
 
 class CachePolicyItemsConfig(TypedDict):
     """Type definition for Cache Policy items configuration."""
 
     quantity: int
-    items: List[str]
+    items: list[str]
 
 
 class CachePolicyConfig(TypedDict):
     """Type definition for Cache Policy configuration section."""
 
-    headers_config: Dict[str, Any]
-    cookies_config: Dict[str, Any]
-    query_strings_config: Dict[str, Any]
+    headers_config: dict[str, Any]
+    cookies_config: dict[str, Any]
+    query_strings_config: dict[str, Any]
     enable_accept_encoding_gzip: bool
     enable_accept_encoding_brotli: bool
 
@@ -197,12 +199,12 @@ class CachePolicyConfig(TypedDict):
 class OriginRequestPolicyConfig(TypedDict, total=False):
     """Type definition for Origin Request Policy configuration section."""
 
-    headers_config: Dict[str, Any]
-    cookies_config: Dict[str, Any]
-    query_strings_config: Dict[str, Any]
+    headers_config: dict[str, Any]
+    cookies_config: dict[str, Any]
+    query_strings_config: dict[str, Any]
 
 
-def build_items_config(items: Optional[List[str]] = None) -> CachePolicyItemsConfig:
+def build_items_config(items: list[str] | None = None) -> CachePolicyItemsConfig:
     """
     Build a configuration section for items in a Cache Policy.
 
