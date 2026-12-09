@@ -48,6 +48,8 @@ services:
         run,
         --project,
         data-in-api,
+        env,
+        LD_PRELOAD=/usr/local/lib/libfaketime.so.1,
         fastapi,
         dev,
         data-in-api/app/main.py,
@@ -99,7 +101,18 @@ services:
       FAKETIME: "2026-01-01 00:00:00"
       FAKETIME_NO_CACHE: "1"
     command:
-      [uv, run, --project, data-in-api, pytest, data-in-api, --color=yes, -vv]
+      [
+        uv,
+        run,
+        --project,
+        data-in-api,
+        env,
+        LD_PRELOAD=/usr/local/lib/libfaketime.so.1,
+        pytest,
+        data-in-api,
+        --color=yes,
+        -vv,
+      ]
     depends_on:
       - test-db
 volumes:

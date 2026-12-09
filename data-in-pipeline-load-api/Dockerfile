@@ -1,7 +1,7 @@
 FROM python:3.13-slim AS base
 
 # Copy uv from official image
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /uvx /bin/
 
 # Build arguments
 ARG GITHUB_SHA
@@ -43,8 +43,7 @@ FROM base AS dev
 RUN apt-get update && apt-get install -y --no-install-recommends faketime \
     && rm -rf /var/lib/apt/lists/* \
     && ln -s "$(find /usr/lib -name 'libfaketime.so.1' | head -1)" /usr/local/lib/libfaketime.so.1
-ENV LD_PRELOAD=/usr/local/lib/libfaketime.so.1
-CMD ["sh", "-c", "uv run fastapi dev ./$SERVICE/app/main.py --port 8080 --host 0.0.0.0"]
+CMD ["sh", "-c", "uv run env LD_PRELOAD=/usr/local/lib/libfaketime.so.1 fastapi dev ./$SERVICE/app/main.py --port 8080 --host 0.0.0.0"]
 
 FROM base AS prod
 
