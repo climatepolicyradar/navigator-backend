@@ -25,8 +25,6 @@ def generate_secret_key(project: str, aws_service: str, name: str):
 
 # TODO: once we get VPS info from the aws_env in navigator-infra, we should use that once it is ready
 
-apprunner_vpc_connector_arn = pulumi_config.require("apprunner_vpc_connector_arn")
-
 
 ########################################################################
 # Reference to shared infra stacks
@@ -38,7 +36,6 @@ eu_west_1a_public_subnet_id = aws_env_stack.get_output("eu_west_1a_public_subnet
 eu_west_1b_public_subnet_id = aws_env_stack.get_output("eu_west_1b_public_subnet_id")
 eu_west_1c_public_subnet_id = aws_env_stack.get_output("eu_west_1c_public_subnet_id")
 rds_vpc_security_group_id = aws_env_stack.get_output("rds_security_group_id")
-ecs_shared_task_execution_role_name = ecs_infra.get_output("task_execution_role_name")
 
 
 families_api_apprunner_navigator_database_url = aws.ssm.Parameter(
@@ -94,15 +91,6 @@ families_api_ecr_lifecycle_policy = aws.ecr.LifecyclePolicy(
     ),
 )
 
-families_api_apprunner_autoscaling_configuration = aws.apprunner.AutoScalingConfigurationVersion(
-    # len(name) < 32
-    "families-api-autoscaling-config",
-    auto_scaling_configuration_name="families-api-autoscaling-config",
-    max_concurrency=10,
-    max_size=10,
-    min_size=2 if stack == "production" else 1,
-)
-
 
 ########################################################################
 # ECS Express Gateway service
@@ -147,22 +135,6 @@ aws.iam.RolePolicy(
     ).json,
 )
 
-
-aws.iam.RolePolicy(
-    f"{NAME_PREFIX}-execution-role-ssm-policy",
-    role=ecs_shared_task_execution_role_name,
-    policy=aws.iam.get_policy_document(
-        statements=[
-            aws.iam.GetPolicyDocumentStatementArgs(
-                effect="Allow",
-                actions=["ssm:GetParameters"],
-                resources=[
-                    f"arn:aws:ssm:eu-west-1:{account_id}:parameter/families-api/*"
-                ],
-            )
-        ]
-    ).json,
-)
 
 # Allow the ECS tasks to reach the RDS instance — adds an ingress rule on
 # the existing RDS security group rather than modifying it in place.
