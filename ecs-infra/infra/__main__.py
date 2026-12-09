@@ -52,6 +52,7 @@ cluster = ecs.Cluster(
 # stay in each service's own Pulumi project.
 task_execution_role = iam.Role(
     f"{NAME_PREFIX}-task-execution-role",
+    permissions_boundary=f"arn:aws:iam::{ACCOUNT_ID}:policy/ci-boundary",
     name=f"{NAME_PREFIX}-task-execution-role",
     assume_role_policy=iam.get_policy_document(
         statements=[
@@ -100,6 +101,7 @@ iam.RolePolicy(
 # on the service's behalf.
 infrastructure_role = iam.Role(
     f"{NAME_PREFIX}-infrastructure-role",
+    permissions_boundary=f"arn:aws:iam::{ACCOUNT_ID}:policy/ci-boundary",
     name=f"{NAME_PREFIX}-infrastructure-role",
     assume_role_policy=iam.get_policy_document(
         statements=[

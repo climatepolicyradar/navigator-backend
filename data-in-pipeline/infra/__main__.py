@@ -305,6 +305,7 @@ pulumi.export(
 
 data_in_pipeline_role = aws.iam.Role(
     "prefect-data-in-pipeline-load-aurora-role",
+    permissions_boundary=f"arn:aws:iam::{account_id}:policy/ci-boundary",
     name="prefect-data-in-pipeline-load-aurora-role",
     description="IAM role for Data In Pipeline Aurora",
     assume_role_policy=aws.iam.get_policy_document(
@@ -562,6 +563,7 @@ ecs_cluster = ecs.Cluster(
 
 ecs_execution_role = aws.iam.Role(
     f"{load_api_name}-ecs-execution-role",
+    permissions_boundary=f"arn:aws:iam::{account_id}:policy/ci-boundary",
     name=f"{load_api_name}-ecs-execution-role",
     assume_role_policy=aws.iam.get_policy_document(
         statements=[
@@ -623,6 +625,7 @@ aws.iam.RolePolicy(
 # --- Infrastructure role:
 ecs_infrastructure_role = aws.iam.Role(
     f"{load_api_name}-ecs-infrastructure-role",
+    permissions_boundary=f"arn:aws:iam::{account_id}:policy/ci-boundary",
     name=f"{load_api_name}-ecs-infrastructure-role",
     assume_role_policy=aws.iam.get_policy_document(
         statements=[
@@ -652,6 +655,7 @@ aws.iam.RolePolicyAttachment(
 # --- Task role: the IAM role the *running container* assumes.
 ecs_task_role = aws.iam.Role(
     f"{load_api_name}-ecs-task-role",
+    permissions_boundary=f"arn:aws:iam::{account_id}:policy/ci-boundary",
     name=f"{load_api_name}-ecs-task-role",
     assume_role_policy=aws.iam.get_policy_document(
         statements=[

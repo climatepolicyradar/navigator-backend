@@ -20,7 +20,6 @@ on:
         type: string
   workflow_dispatch:
     inputs:
-      # trunk-ignore(checkov/CKV_GHA_7)
       project:
         description: Project to deploy
         required: true

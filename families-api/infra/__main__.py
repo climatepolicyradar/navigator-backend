@@ -99,6 +99,7 @@ families_api_ecr_lifecycle_policy = aws.ecr.LifecyclePolicy(
 # Task role: the IAM role the *running container* assumes.
 ecs_task_role = aws.iam.Role(
     f"{NAME_PREFIX}-ecs-task-role",
+    permissions_boundary=f"arn:aws:iam::{account_id}:policy/ci-boundary",
     name=f"{NAME_PREFIX}-ecs-task-role",
     assume_role_policy=aws.iam.get_policy_document(
         statements=[
