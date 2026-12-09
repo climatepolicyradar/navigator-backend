@@ -373,74 +373,10 @@ prefect_rds_describe_policy = aws.iam.RolePolicy(
 # Create the Load API Service.
 #######################################################################
 
-data_in_pipeline_load_api_role = aws.iam.Role(
-    "data-in-pipeline-load-api-role",
-    assume_role_policy=aws.iam.get_policy_document(
-        statements=[
-            aws.iam.GetPolicyDocumentStatementArgs(
-                effect="Allow",
-                principals=[
-                    aws.iam.GetPolicyDocumentStatementPrincipalArgs(
-                        type="Service",
-                        identifiers=["build.apprunner.amazonaws.com"],
-                    )
-                ],
-                actions=["sts:AssumeRole"],
-            )
-        ]
-    ).json,
-)
-
-# Attach ECR access policy to the role
-data_in_pipeline_load_api_role_policy = aws.iam.RolePolicy(
-    "data-in-pipeline-load-api-role-ecr-policy",
-    role=data_in_pipeline_load_api_role.id,
-    policy=aws.iam.get_policy_document(
-        statements=[
-            aws.iam.GetPolicyDocumentStatementArgs(
-                effect="Allow",
-                actions=[
-                    "ecr:GetDownloadUrlForLayer",
-                    "ecr:BatchGetImage",
-                    "ecr:DescribeImages",
-                    "ecr:GetAuthorizationToken",
-                    "ecr:BatchCheckLayerAvailability",
-                ],
-                resources=["*"],
-            )
-        ]
-    ).json,
-)
-
-data_in_pipeline_load_api_instance_role = aws.iam.Role(
-    "data-in-pipeline-load-api-instance-role",
-    assume_role_policy=aws.iam.get_policy_document(
-        statements=[
-            aws.iam.GetPolicyDocumentStatementArgs(
-                effect="Allow",
-                principals=[
-                    aws.iam.GetPolicyDocumentStatementPrincipalArgs(
-                        type="Service",
-                        identifiers=["tasks.apprunner.amazonaws.com"],
-                    )
-                ],
-                actions=["sts:AssumeRole"],
-            )
-        ]
-    ).json,
-)
-
 # Prefect ECS task role — connects to Aurora as api_load_writer via IAM auth
 prefect_rds_iam_connect_attachment = aws.iam.RolePolicyAttachment(
     f"{name}-{environment}-prefect-rds-iam-connect-attach",
     role=data_in_pipeline_role.name,
-    policy_arn=api_load_writer_db_user_iam_policy.arn,
-)
-
-# App Runner Load API instance role — connects to Aurora as api_load_writer via IAM auth
-load_api_rds_iam_connect_attachment = aws.iam.RolePolicyAttachment(
-    f"{name}-{environment}-load-api-rds-iam-connect-attach",
-    role=data_in_pipeline_load_api_instance_role.name,
     policy_arn=api_load_writer_db_user_iam_policy.arn,
 )
 
@@ -546,49 +482,6 @@ data_in_pipeline_aurora_read_replica_db_secrets = (
 )
 
 
-# Allow access to SSM Parameter Store and Secrets Manager
-data_in_pipeline_load_api_instance_role_policy = aws.iam.RolePolicy(
-    "data-in-pipeline-load-api-instance-role-policy",
-    role=data_in_pipeline_load_api_instance_role.id,
-    policy=pulumi.Output.all(
-        data_in_pipeline_load_api_load_database_url.arn,
-        data_in_pipeline_load_api_cdn_url.arn,
-        data_in_pipeline_aurora_write_replica_db_username.arn,
-        data_in_pipeline_aurora_read_replica_db_url.arn,
-        data_in_pipeline_aurora_read_replica_db_username.arn,
-        data_in_pipeline_aurora_read_replica_db_secrets.secret_arn,
-    ).apply(
-        lambda args: (
-            aws.iam.get_policy_document(
-                statements=[
-                    aws.iam.GetPolicyDocumentStatementArgs(
-                        effect="Allow",
-                        actions=[
-                            "ssm:GetParameter",
-                            "ssm:GetParameters",
-                            "ssm:DescribeParameters",
-                        ],
-                        resources=[
-                            f"arn:aws:ssm:eu-west-1:{account_id}:parameter/data-in-pipeline-load-api/*",
-                            f"arn:aws:ssm:eu-west-1:{account_id}:parameter/data_in_pipeline/*",
-                            f"arn:aws:ssm:eu-west-1:{account_id}:parameter/data-in-pipeline/*",
-                        ],
-                    ),
-                    aws.iam.GetPolicyDocumentStatementArgs(
-                        effect="Allow",
-                        actions=[
-                            "secretsmanager:GetSecretValue",
-                            "secretsmanager:DescribeSecret",
-                        ],
-                        resources=args,
-                    ),
-                ]
-            ).json
-        )
-    ),
-)
-
-
 data_in_pipeline_load_api_ecr_repository = aws.ecr.Repository(
     "data-in-pipeline-load-api-ecr-repository",
     encryption_configurations=[
@@ -614,15 +507,6 @@ data_in_pipeline_load_api_vpc_sg = aws.ec2.SecurityGroup(
     ],
 )
 
-vpc_connector = aws.apprunner.VpcConnector(
-    "data-in-pipeline-load-api-vpc-connector",
-    vpc_connector_name="data-in-pipeline-load-api-vpc-connector",
-    subnets=private_subnets,
-    security_groups=[data_in_pipeline_load_api_vpc_sg.id],
-)
-
-# Security group for VPC endpoint (ingress) - allows traffic from Prefect ECS tasks
-HTTP_PORT = 443
 orchestrator_stack = pulumi.StackReference(
     f"climatepolicyradar/prefect_mvp/{'prod' if environment == 'production' else 'staging'}"
 )
@@ -630,46 +514,10 @@ prefect_vpc_id = orchestrator_stack.get_output("prefect_vpc_id")
 prefect_security_group_id = orchestrator_stack.get_output("prefect_security_group_id")
 prefect_subnet_id = orchestrator_stack.get_output("prefect_ecs_service_subnet_id")
 
-# Get Prefect ECS subnet - Interface endpoints work with a single subnet, though
-# multiple subnets (one per AZ) are recommended for high availability
-prefect_subnet_ids = prefect_subnet_id.apply(lambda x: [x])
-
 pulumi.export("prefect_vpc_id", prefect_vpc_id)
 pulumi.export("prefect_security_group_id", prefect_security_group_id)
 pulumi.export("prefect_subnet_id", prefect_subnet_id)
 
-vpc_endpoint_sg = aws.ec2.SecurityGroup(
-    "data-in-pipeline-load-api-vpc-endpoint-sg",
-    vpc_id=prefect_vpc_id,
-    description="Security group for App Runner VPC endpoint ingress",
-    ingress=[
-        aws.ec2.SecurityGroupIngressArgs(
-            from_port=HTTP_PORT,
-            to_port=HTTP_PORT,
-            protocol="tcp",
-            cidr_blocks=["10.0.0.0/16"],
-            description="Allow HTTPS from Prefect ECS tasks",
-        )
-    ],
-    egress=[
-        aws.ec2.SecurityGroupEgressArgs(
-            protocol="-1", from_port=0, to_port=0, cidr_blocks=["0.0.0.0/0"]
-        )
-    ],
-    tags=tags,
-)
-
-
-vpc_endpoint = aws.ec2.VpcEndpoint(
-    "data-in-pipeline-load-api-vpc-endpoint",
-    vpc_id=prefect_vpc_id,
-    service_name="com.amazonaws.eu-west-1.apprunner.requests",
-    vpc_endpoint_type="Interface",
-    subnet_ids=prefect_subnet_ids,
-    security_group_ids=[vpc_endpoint_sg.id],
-    private_dns_enabled=False,
-    tags={**tags, "Name": "data-in-pipeline-load-api-vpc-endpoint"},
-)
 
 # Allow load API connector to reach Aurora
 allow_data_in_pipeline_load_api_to_aurora = aws.ec2.SecurityGroupRule(
@@ -686,11 +534,9 @@ allow_data_in_pipeline_load_api_to_aurora = aws.ec2.SecurityGroupRule(
 #######################################################################
 # ECS Express Service - Data in Load Api.
 #
-# Runs alongside the existing App Runner Load API service (above) during
-# migration. The *structure* mirrors the data-in-api ECS service, but the
-# image / secrets / env / health path / DB user all come from the App
-# Runner Load API config above, which is the source of truth for this
-# service.
+# The *structure* mirrors the data-in-api ECS service. The image,
+# secrets, env, health path and DB user were carried over from the App
+# Runner service this replaced.
 #######################################################################
 ecs_infra = pulumi.StackReference(f"climatepolicyradar/ecs-infra/{environment}")
 
@@ -824,7 +670,7 @@ ecs_task_role = aws.iam.Role(
     tags=tags,
 )
 
-# Runtime SSM reads. Mirrors the App Runner instance-role param paths.
+# Runtime SSM reads.
 aws.iam.RolePolicy(
     f"{load_api_name}-ecs-task-role-ssm-policy",
     role=ecs_task_role.id,

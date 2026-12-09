@@ -12,7 +12,6 @@ from pulumi_aws.ecs.express_gateway_service import (
     ExpressGatewayServiceScalingTargetArgs,
 )
 from resources.ecr_repository import ECRRepository, ECRRepositoryConfig
-from resources.github_actions_role import GitHubActionsRole
 from resources.util import validate_aws_account, validate_stack_and_branch
 
 validate_aws_account()
@@ -85,14 +84,6 @@ bastion = create_bastion()
 
 
 ########################################################################
-# Create GitHub Actions role
-########################################################################
-
-github_actions_role = GitHubActionsRole(
-    name="navigator-backend-new-github-actions",
-)
-
-########################################################################
 # Export bastion security group ID for other stacks
 ########################################################################
 
@@ -158,21 +149,6 @@ aws.iam.RolePolicy(
     ).json,
 )
 
-aws.iam.RolePolicy(
-    f"{ECS_NAME_PREFIX}-execution-role-ssm-policy",
-    role=ecs_infra.get_output("task_execution_role_name"),
-    policy=aws.iam.get_policy_document(
-        statements=[
-            aws.iam.GetPolicyDocumentStatementArgs(
-                effect="Allow",
-                actions=["ssm:GetParameters"],
-                resources=[
-                    f"arn:aws:ssm:eu-west-1:{account_id}:parameter/backend-api/*"
-                ],
-            )
-        ]
-    ).json,
-)
 
 # S3 access for the ECS task to read/write to the pipeline and document cache buckets.
 
