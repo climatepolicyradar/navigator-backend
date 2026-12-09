@@ -1,327 +1,195 @@
-# This workflow **only** includes our microservices
-# ci-cd.yml controls the backend-api app
-name: CI for microservices
+name: CI
+
 on:
-  pull_request:
-    # there is a micro-optimisation here in only running test if it's a relevant label
-    # but this isn't currently a performance bottleneck so we're leaving it to run on all labels to reduce complexity
-    # a. deploys the service to staging if the pull request is (re)labelled with 'deploy:staging'
-    types: [opened, synchronize, reopened, labeled] # This needs to be the American spelling, don't change it
-    paths:
-      - "!backend-api/**"
-      - "**"
+  pull_request: {}
   workflow_dispatch: {}
 
 permissions:
-  id-token: write
   contents: read
 
 jobs:
   code-quality:
+    name: code-quality
     permissions:
+      # Job-level permissions replace the workflow-level ones, so contents: read must be restated
+      contents: read
       # For trunk to post annotations
       checks: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # For the pip install of pyright below.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --all-packages
+      # backend-api is not a workspace member: it has its own environment,
+      # which trunk's pyright-backend-api linter checks against.
+      # @related BACKEND_API_PYRIGHT_HACK
+      - run: uv sync --frozen --dev
+        working-directory: backend-api
+      - run: pip install pyright==1.1.361
       - name: Trunk Check
         uses: trunk-io/trunk-action@v1
         with:
           arguments: --ci
 
-  changes:
+  changed-projects:
+    name: Changed projects
+    permissions:
+      contents: read
+      # paths-filter reads the pull request's file list through the API. The
+      # token is read-only on a Dependabot pull request, so without this the
+      # job fails with "Resource not accessible by integration".
+      pull-requests: read
     runs-on: ubuntu-latest
     outputs:
-      services: ${{ steps.parse.outputs.services }}
-      infra_services: ${{ steps.parse.outputs.infra_services }}
-
+      # Projects the change affects that have tests. `[]` when there are none.
+      test: ${{ steps.matrix.outputs.test }}
+      # One entry per (project, stack) the change affects, for pulumi-preview.
+      preview: ${{ steps.matrix.outputs.preview }}
     steps:
       - uses: actions/checkout@v7
-      - uses: dorny/paths-filter@v4
-        id: filter-code-changes
+      - name: Work out which projects the change affects
+        id: filter
+        uses: dorny/paths-filter@v4
         with:
-          filters: |
-            families-api:
-              - 'families-api/*'
-              - 'families-api/!(infra)/**'
-              - 'api/**'
-              - 'uv.lock'
-              - pyproject.toml
-
-            geographies-api:
-              - 'geographies-api/*'
-              - 'geographies-api/!(infra)/**'
-              - 'api/**'
-              - 'uv.lock'
-              - pyproject.toml
-
-            concepts-api:
-              - 'concepts-api/*'
-              - 'concepts-api/!(infra)/**'
-              - 'api/**'
-              - 'uv.lock'
-              - pyproject.toml
-
-            data-in-pipeline:
-              - 'data-in-pipeline/*'
-              - 'data-in-pipeline/!(infra)/**'
-              - 'api/**'
-              - 'data-in-models/**'
-              - 'uv.lock'
-              - pyproject.toml
-
-            data-in-pipeline-load-api:
-              - 'data-in-pipeline-load-api/*'
-              - 'data-in-pipeline-load-api/!(infra)/**'
-              - 'api/**'
-              - 'uv.lock'
-              - pyproject.toml
-
-            data-in-api:
-              - 'data-in-api/*'
-              - 'data-in-api/!(infra)/**'
-              - 'api/**'
-              - 'uv.lock'
-              - pyproject.toml
-
-          # Treat a service as \"changed\" if ANY matching files changed,
-          # even if other unrelated root-level files changed too.
-          predicate-quantifier: some
-
-      - uses: dorny/paths-filter@v4
-        id: filter-infra-changes
-        with:
-          filters: |
-            families-api:
-              - 'families-api/infra/**'
-
-            geographies-api:
-              - 'geographies-api/infra/**'
-
-            concepts-api:
-              - 'concepts-api/infra/**'
-
-            data-in-pipeline:
-              - 'data-in-pipeline/infra/**'
-
-            data-in-pipeline-load-api:
-              - 'data-in-pipeline-load-api/infra/**'
-
-            data-in-api:
-              - 'data-in-api/infra/**'
-
-            backend-api:
-              - 'backend-api/infra/**'
-          predicate-quantifier: every
-
-      - id: parse
+          filters: .github/filters.yml
+      - name: Build the matrices from those projects
+        id: matrix
+        env:
+          CHANGED: ${{ steps.filter.outputs.changes }}
         run: |
-          CHANGES='${{ steps.filter-code-changes.outputs.changes }}'
-          INFRA_CHANGES='${{ steps.filter-infra-changes.outputs.changes }}'
-          CHANGES=${CHANGES:-[]}
-          INFRA_CHANGES=${INFRA_CHANGES:-[]}
-          echo "services=$(echo "$CHANGES" | jq -c '.')" >> $GITHUB_OUTPUT
-          echo "infra_services=$(echo "$INFRA_CHANGES" | jq -c '.')" >> $GITHUB_OUTPUT
-
-  no-mixed-infra-and-code:
-    needs: changes
-    runs-on: ubuntu-latest
-    if: always() && needs.changes.result == 'success'
-    steps:
-      - name: Fail if PR touches both app code and infra
-        run: |
-          SERVICES='${{ needs.changes.outputs.services }}'
-          INFRA='${{ needs.changes.outputs.infra_services }}'
-          # Empty or '[]' means no changes; only fail when BOTH have actual content
-          if [ -n "$SERVICES" ] && [ "$SERVICES" != '[]' ] && [ -n "$INFRA" ] && [ "$INFRA" != '[]' ]; then
-            echo "This PR changes both application code and infrastructure. Split into separate PRs: infra changes and code changes cannot be deployed in the same merge."
-            exit 1
-          fi
+          # Filter names that are not projects (shared, workspace, ...) drop
+          # out here, because only manifest entries are selected.
+          changed="$(jq -c --argjson changed "${CHANGED:-[]}" \
+            '[ .[] | select(.project as $p | $changed | index($p)) ]' .github/projects.json)"
+          test="$(jq -c '[ .[] | select(.test) | .project ]' <<<"${changed}")"
+          # Every Pulumi project has a staging and a production stack.
+          preview="$(jq -c '
+            [ .[] | select(.pulumi != false) | . as $t | ("staging", "production")
+              | { project: $t.project,
+                  "pulumi-project": ($t["pulumi-project"] // $t.project),
+                  stack: . } ]' <<<"${changed}")"
+          echo "test=${test}" >>"$GITHUB_OUTPUT"
+          echo "preview=${preview}" >>"$GITHUB_OUTPUT"
+          echo "Testing: ${test}"
+          echo "Previewing: ${preview}"
 
   test:
-    needs: [changes]
-    if: needs.changes.outputs.services != '[]'
+    name: test (${{ matrix.project }})
+    needs: changed-projects
+    if: needs.changed-projects.outputs.test != '[]'
     runs-on: ubuntu-latest
     strategy:
-      matrix:
-        service: ${{ fromJSON(needs.changes.outputs.services) }}
       fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.changed-projects.outputs.test) }}
     steps:
       - uses: actions/checkout@v7
       - uses: extractions/setup-just@v4
       - uses: astral-sh/setup-uv@v7
-      - run: uv sync --project ${{ matrix.service }}
-      - run: just test ${{ matrix.service }}
+      - run: uv sync --all-packages
+      - run: just test ${{ matrix.project }}
 
-  # As test runs on a conditional service matrix we can not require `test ({service})`
-  # tests pass in the GitHub branch rules as they may or may not run.
-  #
-  # This acts as an accumulator of the `test` job results above.
+  # The test matrix depends on what changed, so `test (<project>)` cannot be a
+  # required check. This one always runs and is.
   tests:
-    if: always() && needs.changes.outputs.services != '[]'
-    needs: [test, changes]
+    name: tests
+    needs: test
+    if: always()
     runs-on: ubuntu-latest
     steps:
-      # possible values
-      # @see: https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#jobs-context
-      - run: |
-          if [[ "${{ needs.test.result }}" == "failure" || "${{ needs.test.result }}" == "cancelled" ]]; then
+      - name: Fail unless every test leg succeeded
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: |
+          # `skipped` is a pass: the change touched no project with tests.
+          if [[ "${RESULT}" != "success" && "${RESULT}" != "skipped" ]]; then
+            echo "::error::Tests did not all succeed (${RESULT})."
             exit 1
           fi
 
   pulumi-preview:
-    needs: [changes, no-mixed-infra-and-code]
-    if: needs.no-mixed-infra-and-code.result == 'success' && needs.changes.outputs.infra_services != '[]'
+    name: Pulumi Preview (${{ matrix.project }} / ${{ matrix.stack }})
+    needs: changed-projects
+    # Nothing to preview when the change affects no project. Without this the
+    # job still runs once, with every matrix value unset.
+    #
+    # Dependabot is excluded because GitHub serves its `pull_request` runs from
+    # the separate `dependabot` secret store, so Actions secrets - repository
+    # and environment alike - resolve to empty strings. AWS_ACCOUNT_ID comes
+    # back empty, the role ARN below loses its account segment, and AWS rejects
+    # it as malformed ("Request ARN is invalid").
+    if: >-
+      needs.changed-projects.outputs.preview != '[]'
+      && github.actor != 'dependabot[bot]'
+    permissions:
+      contents: read
+      # Job-level permissions replace the workflow-level ones, so OIDC has to
+      # be asked for here: without it no token is issued and the AWS action
+      # reports "Could not load credentials from any providers".
+      id-token: write
     runs-on: ubuntu-latest
     strategy:
-      matrix:
-        environment: [staging]
-        service: ${{ fromJSON(needs.changes.outputs.infra_services) }}
       fail-fast: false
-    environment: ${{ matrix.environment }}
+      matrix:
+        include: ${{ fromJSON(needs.changed-projects.outputs.preview) }}
+    environment: ${{ matrix.stack }}
+    env:
+      PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
     steps:
       - uses: actions/checkout@v7
-      - uses: aws-actions/configure-aws-credentials@v6
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
-          # backend-api's stack (project `backend`) has its own CI role in cpr-aws-iam.
-          role-to-assume: ${{ matrix.service == 'backend-api' && format('arn:aws:iam::{0}:role/ci/ci-backend-{1}', secrets.AWS_ACCOUNT_ID, matrix.environment) || format('arn:aws:iam::{0}:role/navigator-backend-github-actions-deploy', secrets.AWS_ACCOUNT_ID) }}
-          role-session-name: GitHub_Pulumi_preview_staging
+          # The per-project role defined in cpr-aws-iam
+          # (ci-roles/fusion/repos/navigator_backend.py), the same one the
+          # deploy uses. It is trusted only for this repository and the GitHub
+          # environment this job runs in.
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-${{ matrix.pulumi-project }}-${{ matrix.stack }}
+          role-session-name: navigator-backend-preview-${{ matrix.project }}
           aws-region: eu-west-1
+          mask-aws-account-id: true
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --all-packages
       - uses: extractions/setup-just@v4
       - name: Install Pulumi
         uses: pulumi/actions@v7
-        env:
-          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+      # Printed to the job log only, not commented on the pull request: the
+      # repository is public, and a preview can show resource names and
+      # config.
       - name: Pulumi preview
-        run: |
-          just test-infra "${{ matrix.service }}" "${{ matrix.environment }}"
+        run: just test-infra "${{ matrix.project }}" "${{ matrix.stack }}"
+
+  summary:
+    name: Job Summary
+    needs: pulumi-preview
+    # Without always() a failed or skipped dependency would skip this job too,
+    # and a required check that never runs leaves the pull request stuck
+    # rather than blocked.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every preview succeeded
         env:
-          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
-          DEPLOY_FROM_MAIN_BRANCH_ONLY: false
-          DEPLOY_TO_PROD_STACK_ALLOWED: true
+          RESULT: ${{ needs.pulumi-preview.result }}
+        run: |
+          # `skipped` is a pass: the change touched no project, or the pull
+          # request is Dependabot's.
+          if [[ "${RESULT}" != "success" && "${RESULT}" != "skipped" ]]; then
+            echo "::error::Pulumi previews did not all succeed (${RESULT})."
+            exit 1
+          fi
+          echo "Pulumi previews: ${RESULT}"
 
   dependabot:
     name: Dependabot Auto-pilot
-    needs: [code-quality, test, tests, no-mixed-infra-and-code]
+    needs: [code-quality, tests]
     permissions:
       pull-requests: write
       contents: write
     uses: climatepolicyradar/reusable-workflows/.github/workflows/dependabot-autopilot.yml@v23
     with:
       auto-approve: false
-
-  pulumi-up:
-    needs: [changes, pulumi-preview]
-    # Deploy infra to staging when PR has 'deploy:staging' and there are infra changes.
-    if: contains(github.event.pull_request.labels.*.name, 'deploy:staging') && needs.changes.outputs.infra_services != '[]' && needs.pulumi-preview.result == 'success'
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        environment: [staging]
-        service: ${{ fromJSON(needs.changes.outputs.infra_services) }}
-      fail-fast: false
-    environment: ${{ matrix.environment }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: aws-actions/configure-aws-credentials@v6
-        with:
-          # backend-api's stack (project `backend`) has its own CI role in cpr-aws-iam.
-          role-to-assume: ${{ matrix.service == 'backend-api' && format('arn:aws:iam::{0}:role/ci/ci-backend-{1}', secrets.AWS_ACCOUNT_ID, matrix.environment) || format('arn:aws:iam::{0}:role/navigator-backend-github-actions-deploy', secrets.AWS_ACCOUNT_ID) }}
-          role-session-name: GitHub_to_AWS_via_FederatedOIDC_staging
-          aws-region: eu-west-1
-      - uses: astral-sh/setup-uv@v7
-      - run: uv sync --all-packages
-      - uses: extractions/setup-just@v4
-      - name: Install Pulumi
-        uses: pulumi/actions@v7
-        env:
-          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
-      - name: Deploy infra
-        run: |
-          just deploy-infra "${{ matrix.service }}" "${{ matrix.environment }}"
-        env:
-          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
-          DEPLOY_FROM_MAIN_BRANCH_ONLY: false
-          DEPLOY_TO_PROD_STACK_ALLOWED: true
-
-  deploy:
-    needs: [changes, test, no-mixed-infra-and-code]
-    # a. Deploy app to staging when PR has 'deploy:staging' and there are app changes.
-    if: needs.no-mixed-infra-and-code.result == 'success' && contains(github.event.pull_request.labels.*.name, 'deploy:staging') && (needs.test.result == 'success' || needs.test.result == 'skipped') && needs.changes.outputs.services != '[]'
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        environment: [staging]
-        service: ${{ fromJSON(needs.changes.outputs.services) }}
-      fail-fast: false
-    environment: ${{ matrix.environment }}
-
-    steps:
-      - uses: actions/checkout@v7
-      - uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/navigator-backend-github-actions-deploy
-          role-session-name: GitHub_to_AWS_via_FederatedOIDC_${{ matrix.environment }}
-          aws-region: eu-west-1
-
-      - uses: aws-actions/amazon-ecr-login@v2
-
-      # we use python / uv in some build scripts and testing
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-
-      - uses: astral-sh/setup-uv@v7
-      - run: uv sync --all-packages
-
-      - id: pr_data
-        run: |
-          COMMIT_SHA=$(git rev-parse HEAD)
-          PR_NUMBER=$(gh api repos/${{ github.repository }}/commits/$COMMIT_SHA/pulls --jq '.[0].number' || echo "")
-          if [ -z "$PR_NUMBER" ]; then
-            echo "pr_number=" >> $GITHUB_OUTPUT
-            echo "pr_link=" >> $GITHUB_OUTPUT
-          else
-            echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
-            echo "pr_link=https://github.com/${{ github.repository }}/pull/$PR_NUMBER" >> $GITHUB_OUTPUT
-          fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - run: |
-          COMMIT_URL="https://github.com/${{ github.repository }}/commit/${{ github.sha }}"
-          COMMIT_SHORT=$(echo "${{ github.sha }}" | cut -c1-7)
-          if [ -n "${{ steps.pr_data.outputs.pr_link }}" ]; then
-            PR_URL="https://github.com/${{ github.repository }}/pull/${{ steps.pr_data.outputs.pr_number }}"
-            PR_NUM="${{ steps.pr_data.outputs.pr_number }}"
-            MESSAGE="🚀 Deploying feature-branch <$PR_URL|PR #$PR_NUM> (<$COMMIT_URL|$COMMIT_SHORT>) *${{ matrix.service }}* to ${{ matrix.environment }}"
-          else
-            MESSAGE="🚀 Deploying feature-branch <$COMMIT_URL|$COMMIT_SHORT> *${{ matrix.service }}* to ${{ matrix.environment }}"
-          fi
-          jq -n --arg msg "$MESSAGE" '{text: $msg, mrkdwn: true}' > slack-payload.json
-
-      - uses: slackapi/slack-github-action@v4.0.0
-        with:
-          webhook: ${{ secrets.ENV_UPDATES_CHANNEL_SLACK_WEBHOOK_URL }}
-          webhook-type: incoming-webhook
-          payload-file-path: slack-payload.json
-
-      - uses: extractions/setup-just@v4
-      - name: Install Pulumi
-        uses: pulumi/actions@v7
-        env:
-          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
-      - run: |
-          just deploy ${{ matrix.service }} ${{ matrix.environment }} latest
-          just deploy ${{ matrix.service }} ${{ matrix.environment }} ${{ github.sha }}
-        env:
-          AWS_ENV: ${{ matrix.environment }}
-          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
-          AWS_REGION: eu-west-1
-          DOCKER_REGISTRY: ${{ secrets.DOCKER_REGISTRY }}
-          PREFECT_API_KEY: ${{ secrets.PREFECT_API_KEY }}
-          PREFECT_API_URL: ${{ secrets.PREFECT_API_URL }}

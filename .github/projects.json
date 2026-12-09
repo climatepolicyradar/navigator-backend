@@ -1,0 +1,91 @@
+[
+  {
+    "project": "api",
+    "test": false,
+    "app": "none"
+  },
+  {
+    "project": "backend-api",
+    "pulumi-project": "backend",
+    "test": true,
+    "app": "ecs",
+    "ecs": {
+      "repository": "navigator-backend",
+      "cluster": "api-services-{stack}",
+      "service": "backend-api-{stack}",
+      "execution-role": "api-services-{stack}-task-execution-role",
+      "infrastructure-role": "api-services-{stack}-infrastructure-role"
+    }
+  },
+  {
+    "project": "concepts-api",
+    "test": true,
+    "app": "ecs",
+    "ecs": {
+      "repository": "concepts-api",
+      "cluster": "api-services-{stack}",
+      "service": "concepts-api-{stack}",
+      "execution-role": "api-services-{stack}-task-execution-role",
+      "infrastructure-role": "api-services-{stack}-infrastructure-role"
+    }
+  },
+  {
+    "project": "data-in-api",
+    "test": true,
+    "app": "ecs",
+    "ecs": {
+      "repository": "data-in-api",
+      "cluster": "api-services-{stack}",
+      "service": "data-in-api-{stack}",
+      "execution-role": "api-services-{stack}-task-execution-role",
+      "infrastructure-role": "api-services-{stack}-infrastructure-role"
+    }
+  },
+  {
+    "project": "data-in-pipeline",
+    "test": true,
+    "app": "prefect"
+  },
+  {
+    "project": "data-in-pipeline-load-api",
+    "pulumi": false,
+    "test": true,
+    "app": "ecs",
+    "ecs": {
+      "repository": "data-in-pipeline-load-api",
+      "cluster": "data-in-pipeline-load-api-{stack}",
+      "service": "data-in-pipeline-load-api-{stack}",
+      "execution-role": "data-in-pipeline-load-api-{stack}-ecs-execution-role",
+      "infrastructure-role": "data-in-pipeline-load-api-{stack}-ecs-infrastructure-role"
+    }
+  },
+  {
+    "project": "ecs-infra",
+    "test": false,
+    "app": "none"
+  },
+  {
+    "project": "families-api",
+    "test": true,
+    "app": "ecs",
+    "ecs": {
+      "repository": "families-api",
+      "cluster": "api-services-{stack}",
+      "service": "families-api-{stack}",
+      "execution-role": "api-services-{stack}-task-execution-role",
+      "infrastructure-role": "api-services-{stack}-infrastructure-role"
+    }
+  },
+  {
+    "project": "geographies-api",
+    "test": true,
+    "app": "ecs",
+    "ecs": {
+      "repository": "geographies-api",
+      "cluster": "api-services-{stack}",
+      "service": "geographies-api-{stack}",
+      "execution-role": "api-services-{stack}-task-execution-role",
+      "infrastructure-role": "api-services-{stack}-infrastructure-role"
+    }
+  }
+]

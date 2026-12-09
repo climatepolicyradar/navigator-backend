@@ -1,0 +1,86 @@
+# Which project a change affects, shared by pull-request.yml and merge-to-main.yml
+# so the paths are defined once.
+#
+# A filter name matches the `project` key of an entry in .github/projects.json,
+# which is also the project's directory. Only the projects whose filter matched
+# are tested, previewed and deployed.
+#
+# `shared` is every file that can change the outcome for any project: the
+# recipes the workflows run and the workflows themselves. It is deliberately
+# not a project of its own -- a change here can affect all of them, and it is
+# better to deploy a project needlessly than to skip one.
+#
+# `workspace` is the root uv workspace: its lock file pins every member's
+# dependencies, Pulumi included. `api-lib` is the shared `api` package that the
+# services import; the `api` project itself is only api/infra.
+
+shared: &shared
+  - justfile
+  - .github/workflows/**
+  - .github/filters.yml
+  - .github/projects.json
+
+workspace: &workspace
+  - pyproject.toml
+  - uv.lock
+
+api-lib: &api-lib
+  - api/*
+  - api/!(infra)/**
+
+data-in-models: &data-in-models
+  - data-in-models/**
+
+api:
+  - api/infra/**
+  - *workspace
+  - *shared
+
+# Not a workspace member: it has its own lock file.
+backend-api:
+  - backend-api/**
+  - *shared
+
+concepts-api:
+  - concepts-api/**
+  - *api-lib
+  - *workspace
+  - *shared
+
+data-in-api:
+  - data-in-api/**
+  - *api-lib
+  - *data-in-models
+  - *workspace
+  - *shared
+
+data-in-pipeline:
+  - data-in-pipeline/**
+  - *api-lib
+  - *data-in-models
+  - *workspace
+  - *shared
+
+data-in-pipeline-load-api:
+  - data-in-pipeline-load-api/**
+  - *api-lib
+  - *data-in-models
+  - *workspace
+  - *shared
+
+# Not a workspace member: it has its own lock file.
+ecs-infra:
+  - ecs-infra/**
+  - *shared
+
+families-api:
+  - families-api/**
+  - *api-lib
+  - *workspace
+  - *shared
+
+geographies-api:
+  - geographies-api/**
+  - *api-lib
+  - *workspace
+  - *shared
