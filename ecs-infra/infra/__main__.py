@@ -73,6 +73,28 @@ task_execution_role = iam.Role(
     tags=DEFAULT_TAGS,
 )
 
+# The secrets each service injects into its task definition. They are
+# read with this shared role, so the grant lives with it rather than in
+# each service's project. The data-in-pipeline paths are the Aurora
+# read-replica parameters data-in-api reads.
+iam.RolePolicy(
+    f"{NAME_PREFIX}-execution-role-ssm-policy",
+    role=task_execution_role.id,
+    policy=iam.get_policy_document(
+        statements=[
+            iam.GetPolicyDocumentStatementArgs(
+                effect="Allow",
+                actions=["ssm:GetParameter", "ssm:GetParameters"],
+                resources=[
+                    f"arn:aws:ssm:eu-west-1:{ACCOUNT_ID}:parameter/backend-api/*",
+                    f"arn:aws:ssm:eu-west-1:{ACCOUNT_ID}:parameter/families-api/*",
+                    f"arn:aws:ssm:eu-west-1:{ACCOUNT_ID}:parameter/data-in-pipeline/aurora/read-replica-db-*",
+                ],
+            )
+        ]
+    ).json,
+)
+
 # Infrastructure role: used by ECS Express Gateway to provision and
 # manage the load balancer, target groups, and security group rules
 # on the service's behalf.

@@ -2,8 +2,6 @@
 Infrastructure for this service is currently provisioned in ../../data-in-pipeline/infra/__main__.py
 """
 
-import json
-
 import components.aws as components_aws
 import pulumi
 import pulumi_aws as aws
@@ -40,7 +38,6 @@ data_in_pipeline_stack = pulumi.StackReference(
 
 ecs_infra = pulumi.StackReference(f"climatepolicyradar/ecs-infra/{environment}")
 
-# AppRunner and related components
 ecr_repository = components_aws.ecr.Repository(
     name=f"{name}-ecr-repository",
     aws_ecr_repository_args=aws.ecr.RepositoryArgs(
@@ -99,12 +96,6 @@ vpc_sg = aws.ec2.SecurityGroup(
         )
     ],
 )
-vpc_connector = aws.apprunner.VpcConnector(
-    "data-in-api-vpc-connector",
-    vpc_connector_name="data-in-api-vpc-connector",
-    subnets=private_subnets,
-    security_groups=[vpc_sg.id],
-)
 data_in_api_to_aurora_read_replica = aws.ec2.SecurityGroupRule(
     "data-in-api-to-aurora-read-replica",
     type="ingress",
@@ -116,72 +107,6 @@ data_in_api_to_aurora_read_replica = aws.ec2.SecurityGroupRule(
     description="Allow Postgres from load API VPC SG",
 )
 
-# role for github actions to pulumi up resources in this stack
-data_in_pipeline_load_api_github_actions_role = aws.iam.Role(
-    f"{name}-{environment}-github-actions",
-    assume_role_policy=json.dumps(
-        {
-            "Statement": [
-                {
-                    "Action": "sts:AssumeRoleWithWebIdentity",
-                    "Condition": {
-                        "StringEquals": {
-                            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
-                        },
-                        "StringLike": {
-                            "token.actions.githubusercontent.com:sub": "repo:climatepolicyradar/navigator-backend"
-                        },
-                    },
-                    "Effect": "Allow",
-                    "Principal": {
-                        "Federated": f"arn:aws:iam::{account_id}:oidc-provider/token.actions.githubusercontent.com"
-                    },
-                }
-            ],
-            "Version": "2012-10-17",
-        }
-    ),
-    inline_policies=[
-        {
-            "name": f"{name}-{environment}-github-actions",
-            "policy": json.dumps(
-                {
-                    "Version": "2012-10-17",
-                    "Statement": [
-                        {
-                            "Action": [
-                                "ecr:GetAuthorizationToken",
-                                "ecr:InitiateLayerUpload",
-                                "ecr:UploadLayerPart",
-                                "ecr:CompleteLayerUpload",
-                                "ecr:PutImage",
-                                "iam:PassRole",
-                                "ecr:DescribeRepositories",
-                                "ecr:CreateRepository",
-                                "ecr:BatchGetImage",
-                                "ecr:BatchCheckLayerAvailability",
-                                "ecr:DescribeImages",
-                                "ecr:GetDownloadUrlForLayer",
-                                "ecr:ListImages",
-                                "iam:ListAccountAliases",
-                                "iam:GetPolicy",
-                                "iam:GetRole",
-                                "acm:DescribeCertificate",
-                                "iam:PutRolePolicy",
-                                "iam:DeleteRolePolicy",
-                            ],
-                            "Effect": "Allow",
-                            "Resource": "*",
-                        }
-                    ],
-                }
-            ),
-        }
-    ],
-    name=f"{name}-{environment}-github-actions",
-    tags=tags,
-    opts=pulumi.ResourceOptions(protect=True),
-)
 
 ########################################################################
 # ECS Express Gateway service
@@ -191,37 +116,6 @@ eu_west_1a_public_subnet_id = aws_env_stack.get_output("eu_west_1a_public_subnet
 eu_west_1b_public_subnet_id = aws_env_stack.get_output("eu_west_1b_public_subnet_id")
 eu_west_1c_public_subnet_id = aws_env_stack.get_output("eu_west_1c_public_subnet_id")
 
-ecs_shared_task_execution_role_name = ecs_infra.get_output("task_execution_role_name")
-
-aws.iam.RolePolicy(
-    f"{NAME_PREFIX}-execution-role-ssm-policy",
-    role=ecs_shared_task_execution_role_name,
-    policy=pulumi.Output.all(
-        aurora_read_replica_db_url_parameter=aurora_read_replica_db_url_parameter.arn,
-        aurora_read_replica_db_name_parameter=aurora_read_replica_db_name_parameter.arn,
-        aurora_read_replica_db_username_parameter=aurora_read_replica_db_username_parameter.arn,
-    ).apply(
-        lambda args: (
-            aws.iam.get_policy_document(
-                statements=[
-                    aws.iam.GetPolicyDocumentStatementArgs(
-                        effect="Allow",
-                        actions=[
-                            "ssm:GetParameter",
-                            "ssm:GetParameters",
-                            "ssm:DescribeParameters",
-                        ],
-                        resources=[
-                            args["aurora_read_replica_db_url_parameter"],
-                            args["aurora_read_replica_db_name_parameter"],
-                            args["aurora_read_replica_db_username_parameter"],
-                        ],
-                    ),
-                ]
-            ).json
-        )
-    ),
-)
 
 # Task role: the IAM role the *running container* assumes.
 ecs_task_role = aws.iam.Role(
@@ -362,6 +256,3 @@ pulumi.export(
         lambda paths: paths[0].endpoint.removeprefix("https://") if paths else None
     ),
 )
-
-pulumi.export("role_arn", data_in_pipeline_load_api_github_actions_role.arn)
-pulumi.export("role_name", data_in_pipeline_load_api_github_actions_role.name)
