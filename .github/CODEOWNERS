@@ -2,6 +2,7 @@
 # https://www.notion.so/3a49109609a480c4ae38f1f5b2672675
 
 *                 @climatepolicyradar/enrichment
+.github           @climatepolicyradar/fusion
 backend-api/      @climatepolicyradar/fusion
 concepts-api/     @climatepolicyradar/fusion
 families-api/     @climatepolicyradar/enrichment
