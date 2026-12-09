@@ -1,0 +1,69 @@
+config:
+  aws:region: eu-west-1
+  backend:app_domain:
+    secure: AAABACLrSSNE0x+h6V0HoYWk1G+iCMrl8zXrjM81bn2s0ZS+Y7h29XwJ+PL0VFZVkq2xMq6CrrJ61fMpf2Yiyvx1
+  backend:apprunner_backend_max_concurrency: "10"
+  backend:apprunner_backend_max_instance_count: "3"
+  backend:apprunner_backend_min_instance_count: "1"
+  backend:backend_secret_key:
+    secure: AAABAH1ulQEOoFT1/hT73pt3bxZybgDgsm7nVInMobMPgeyrj02e9fNV9MSBxWTJlzaRxGbnAqdg6xogxW7v3V18YhI=
+  backend:backend_token_secret_key:
+    secure: AAABAC5y/k+Zm/NLz/bW8TX7Ezt2tK8gZE+S4XQdkLFy0wrg9Ed4IQwotVEDLFTbI9brxOW0Ek0b+Ejx+SXf1U9mZ69Ne35/3HiZrOvZT6uFy+U4jM0NVXulUDzUtayq
+  backend:cdn_domain:
+    secure: AAABAC+wjVrpg7yGyqexg+GNq8k/GZQ9vWj6UE5oyPIe2m5X4gj607Omay6QsHchJLjfWlUtVJvx5f/sw7xqgtRE
+  backend:document_cache_bucket:
+    secure: AAABAN/sK/UN18t30w1MDRN/xZEFZ5605JOQWhpcbF2YP5NA59CmVHONvIIEUe63y3Gi3+SjUqgm3g==
+  backend:ecr_uri:
+    secure: AAABAP6JE9e3JKIBI7mXrMQapw+lERXzcRlZUSeyDsyY/b6m/FD5wJ4HqD+IIviLC+mmnuQN6LCyM2UMy9+ut6bLk86Ayu+qpj84EJu1SlhkTNwr79kz2v7qWgtKLg==
+  backend:ecs_backend_cpu: "1024"
+  backend:ecs_backend_memory: "2048"
+  backend:enable_api_docs: "true"
+  backend:pipeline_s3_bucket:
+    secure: AAABAN23pGKCRWQVA8bsJAlMZQrxZ/2iNaDvDTnjXqsK4kv5KLG5AK1XRRi9xyd7ECEtCMc7DEwkUa0VsYQq
+  backend:rds_address:
+    secure: AAABAFesbv79s0/+do4wGUdLA74h6VWzuRqcBcDv1qalc/OyWOdk0kFg3S9ARFLBljo6v7xtE+YHokhy+UB2PQ/3uU8iFd6g7w+ju+5LlByLDk3A+UZ8Jos94bC6hN68/mk=
+  backend:rds_database: navigator
+  backend:rds_password:
+    secure: AAABAEDbiCuhYGjQV4WUn0BJwRNz7PACcTFInxnwVM2mq2NbGCW8doK+TtZ8u1PS0/SXijFN6A7VwPNV
+  backend:rds_username:
+    secure: AAABADf8riZQy0t2rmQl9OUg3iBpxRHlrtNzNkLUVxtCtRfbBgx77DhyESUSoHc=
+  backend:slack_webhook_url:
+    secure: AAABAHxkABnIU+5+rIAd8gvH69xaRuPRxHftxtM/XV0pMdws4a+phunNu0RfAnDgcKt8GIhL+pb0Lzb0GaPeS6adhBvyqzdP0UrLZHA5sLJL7iZBgpxyg7YjPHcKIyklnqMpg+R20z3ie7MT3InYTlM=
+  backend:superuser_email:
+    secure: AAABAJ7pY6kC3yvpLMO5g1XyR4N14Zu/Rk/KXE1h68tOvKtUT4gkzv1SdNoiOtSvo8GVHlBqK0hkEGA=
+  backend:superuser_password:
+    secure: AAABAFVNv6FdRGuCxb8oHLvw/dUSX4jMXEQrGUMbtS4dUxxVwf2MnUMArfZJRg==
+  backend:validation_account_id:
+    secure: AAABAGhz2ElNulZ0dL5/qRlaK69jQzA+riDbzlqTU4RtZrKJ//wfQwisz7U=
+  backend:vespa_cert: NOT_SET
+  backend:vespa_key: NOT_SET
+  backend:vespa_url: NOT_SET
+  backend:vpc_id:
+    secure: AAABAIl3SdG+lw77RhQEbIvq3SF7AXayddu//Tb+2GBljtonQtdDB0Nk1T597S8eBQ2Czng=
+  backend:vpc_private_subnet_1_id:
+    secure: AAABAORmQWygG6tEc4hhMym/8spG+T+No86Pjugb07i5yVno7TF8/AWm13OktOEuHnqpJTjsDmc=
+  backend:vpc_private_subnet_2_id:
+    secure: AAABAInYcp63dv2zdspmMWAUfn+Iwk5sdTg3O1S39j0aCGLjHmlN8JmLLJbH6MAbBZ/TmZlWUJo=
+  backend:vpc_private_subnet_3_id:
+    secure: AAABAEISpqUH3Y7C5ofh2qiVNn5RWi1BXepeF6ydZBPcNNtrGcscNUrHix/rEGN40KIjKJ7baig=
+  backend:vpc_public_subnet_1_id:
+    secure: AAABAEo5UOjU5WSzwN2UuI4Qw0223Rqs8eZBaMkVOfiipL1zXu4SXxQaKJpSnlsND0ETgi5+wsI=
+  backend:vpc_public_subnet_2_id:
+    secure: AAABAHnEHYd9eBG7R1eXL4cbiAFYZM6ieShKX/KeRO7gSTYHe+sFYzlzL4AMpKbhQj2bBj65joA=
+  backend:vpc_public_subnet_3_id:
+    secure: AAABANHdf51ktG1CZ3NAMNVjCyNRQa7273W6D1zwgGTgppPIogcMcNiYNnnV13ZyQhkQ2B13bzQ=
+  backend:vpc_security_group_backend:
+    secure: AAABAEDNe9gccjtdYcJHBZ/tr9ZGCSZOVLYrvnfgBwnoA7LXI20xu+Uo9gcIwQmh6eNUIw==
+  backend:vpc_security_group_bastion:
+    secure: AAABAK+R/Ogsu/tn4s0RX0H0DeFKEHq2MWAVA1awWuOcx5Dwfpvq23TaWUctJNOBJVfGNw==
+  backend:vpc_security_group_opensearch:
+    secure: AAABAE5AgGzE6Hl8vM5FN50sHZw+iWeII/Yze+KadOMq8BioKOq2m1BStzz4wu+QkPwUWw==
+  backend:vpc_security_group_rds:
+    secure: AAABAHbJaKL9PNJtYBWpYxViXdJM0WN9cFa9ABuj0QIH/L5J21jE2+8kVu/dQSjcOqAJjw==
+  aws:defaultTags:
+    tags:
+      Team: fusion
+      Environment: sandbox
+
+environment:
+  - backend/sandbox
