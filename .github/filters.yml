@@ -61,13 +61,6 @@ data-in-pipeline:
   - *workspace
   - *shared
 
-data-in-pipeline-load-api:
-  - data-in-pipeline-load-api/**
-  - *api-lib
-  - *data-in-models
-  - *workspace
-  - *shared
-
 # Not a workspace member: it has its own lock file.
 ecs-infra:
   - ecs-infra/**

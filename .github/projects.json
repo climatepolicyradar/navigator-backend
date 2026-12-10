@@ -47,19 +47,6 @@
     "app": "prefect"
   },
   {
-    "project": "data-in-pipeline-load-api",
-    "pulumi": false,
-    "test": true,
-    "app": "ecs",
-    "ecs": {
-      "repository": "data-in-pipeline-load-api",
-      "cluster": "data-in-pipeline-load-api-{stack}",
-      "service": "data-in-pipeline-load-api-{stack}",
-      "execution-role": "data-in-pipeline-load-api-{stack}-ecs-execution-role",
-      "infrastructure-role": "data-in-pipeline-load-api-{stack}-ecs-infrastructure-role"
-    }
-  },
-  {
     "project": "ecs-infra",
     "test": false,
     "app": "none"
