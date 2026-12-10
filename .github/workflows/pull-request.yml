@@ -162,6 +162,9 @@ jobs:
       # config.
       - name: Pulumi preview
         run: just test-infra "${{ matrix.project }}" "${{ matrix.stack }}"
+        env:
+          DEPLOY_FROM_MAIN_BRANCH_ONLY: false
+          DEPLOY_TO_PROD_STACK_ALLOWED: true
 
   summary:
     name: Job Summary

@@ -139,6 +139,9 @@ jobs:
       - name: Run Pulumi up
         if: steps.project.outputs.pulumi == 'true'
         run: just deploy-infra "${PROJECT}" "${STACK}"
+        env:
+          DEPLOY_FROM_MAIN_BRANCH_ONLY: false
+          DEPLOY_TO_PROD_STACK_ALLOWED: true
 
       - name: Log in to Amazon ECR
         id: ecr
