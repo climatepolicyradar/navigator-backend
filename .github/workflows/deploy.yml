@@ -30,7 +30,6 @@ on:
           - concepts-api
           - data-in-api
           - data-in-pipeline
-          - data-in-pipeline-load-api
           - ecs-infra
           - families-api
           - geographies-api
