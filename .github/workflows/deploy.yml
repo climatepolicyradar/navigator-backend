@@ -1,0 +1,256 @@
+name: Deploy
+
+# Deploys one project to one stack: `pulumi up`, then the app, if the project
+# has one. Factored out so it has one definition. `rollout.yml` calls it for
+# staging and then production; a person calls it directly to redeploy a stack
+# without a merge.
+#
+# Everything about the project is read from .github/projects.json, the same
+# manifest the pull request previews from.
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: Project directory, as in .github/projects.json
+        required: true
+        type: string
+      stack:
+        description: Stack, which is also the GitHub environment
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Project to deploy
+        required: true
+        type: choice
+        options:
+          - api
+          - backend-api
+          - concepts-api
+          - data-in-api
+          - data-in-pipeline
+          - data-in-pipeline-load-api
+          - ecs-infra
+          - families-api
+          - geographies-api
+      stack:
+        description: Stack to deploy to
+        required: true
+        type: choice
+        default: staging
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Deploy (${{ inputs.project }} / ${{ inputs.stack }})
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.stack }}
+    # One deploy per project and stack at a time, queued rather than
+    # cancelled: two ECS updates racing would also confuse the verify step's
+    # "most recent deployment" lookup.
+    concurrency:
+      group: deploy-${{ inputs.project }}-${{ inputs.stack }}
+      cancel-in-progress: false
+    env:
+      AWS_REGION: eu-west-1
+      PROJECT: ${{ inputs.project }}
+      STACK: ${{ inputs.stack }}
+      PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Resolve the project's deploy settings
+        id: project
+        run: |
+          set -euo pipefail
+          entry="$(jq -e -c --arg p "${PROJECT}" \
+            '.[] | select(.project == $p)' .github/projects.json)"
+          {
+            # The CI role is per Pulumi project, which is not always the
+            # directory name: backend-api/infra holds the project `backend`.
+            echo "pulumi-project=$(jq -r '.["pulumi-project"] // .project' <<<"${entry}")"
+            echo "app=$(jq -r '.app' <<<"${entry}")"
+            # A project whose infrastructure lives in another project's stack
+            # has no Pulumi program of its own, only an app to deploy.
+            echo "pulumi=$(jq -r '.pulumi // true' <<<"${entry}")"
+            # `{stack}` in the manifest's ECS names is the stack being deployed.
+            jq -r --arg s "${STACK}" \
+              '(.ecs // {}) | to_entries[] | "ecs-\(.key)=\(.value | gsub("{stack}"; $s))"' \
+              <<<"${entry}"
+          } >>"$GITHUB_OUTPUT"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.1
+        with:
+          # The per-project role defined in cpr-aws-iam
+          # (ci-roles/fusion/repos/navigator_backend.py). It is trusted only for
+          # this repository, the GitHub environment this job runs in, and the
+          # main branch or a pull request. A project that starts using a new
+          # AWS resource type needs its permissions added there first.
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-${{ steps.project.outputs.pulumi-project }}-${{ inputs.stack }}
+          role-session-name: navigator-backend-deploy-${{ inputs.project }}
+          aws-region: ${{ env.AWS_REGION }}
+          # Off by default, so the account id and the assumed ARN would
+          # otherwise appear in this step's log.
+          mask-aws-account-id: true
+
+      - id: pr_data
+        name: Find the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PR_NUMBER=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '.[0].number // empty' || echo "")
+          echo "number=${PR_NUMBER}" >>"$GITHUB_OUTPUT"
+
+      - name: Write the Slack message
+        env:
+          PR_NUMBER: ${{ steps.pr_data.outputs.number }}
+        run: |
+          COMMIT_URL="https://github.com/${{ github.repository }}/commit/${{ github.sha }}"
+          WHAT="<${COMMIT_URL}|${GITHUB_SHA:0:7}>"
+          if [[ -n "${PR_NUMBER}" ]]; then
+            WHAT="<https://github.com/${{ github.repository }}/pull/${PR_NUMBER}|PR #${PR_NUMBER}> (${WHAT})"
+          fi
+          jq -n --arg msg "🚀 Deploying ${WHAT} *${PROJECT}* to ${STACK}" \
+            '{text: $msg, mrkdwn: true}' >slack-payload.json
+
+      - uses: slackapi/slack-github-action@v4.0.0
+        with:
+          webhook: ${{ secrets.ENV_UPDATES_CHANNEL_SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload-file-path: slack-payload.json
+
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --all-packages
+      - uses: extractions/setup-just@v4
+      # Also needed by the Prefect deploy, which reads the stack's outputs.
+      - name: Install Pulumi
+        uses: pulumi/actions@v7
+
+      # Infrastructure first, so a change that needs both new infrastructure
+      # and new code can merge as one pull request.
+      - name: Run Pulumi up
+        if: steps.project.outputs.pulumi == 'true'
+        run: just deploy-infra "${PROJECT}" "${STACK}"
+        env:
+          DEPLOY_FROM_MAIN_BRANCH_ONLY: false
+          DEPLOY_TO_PROD_STACK_ALLOWED: true
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        if: steps.project.outputs.app != 'none'
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # ---- app: ecs ------------------------------------------------------
+      # The image is built and pushed here; the service, its cluster and its
+      # roles belong to the Pulumi stack, which the action only points at the
+      # new image. Pulumi sets the service's image to `:latest`, so that tag
+      # is pushed too, or the next `pulumi up` would roll back the image.
+
+      - name: Build and push the image
+        id: image
+        if: steps.project.outputs.app == 'ecs'
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ steps.project.outputs.ecs-repository }}
+        run: |
+          set -euo pipefail
+          just build "${PROJECT}" "${STACK}" "${GITHUB_SHA}"
+          docker tag "${PROJECT}:${GITHUB_SHA}" "${IMAGE}:${GITHUB_SHA}"
+          docker tag "${PROJECT}:${GITHUB_SHA}" "${IMAGE}:latest"
+          docker push "${IMAGE}:${GITHUB_SHA}"
+          docker push "${IMAGE}:latest"
+          echo "image=${IMAGE}:${GITHUB_SHA}" >>"$GITHUB_OUTPUT"
+
+      # The deploy action creates the service if it is missing. The service
+      # is Pulumi's to create, so refuse rather than make an unmanaged one.
+      - name: Require the existing service
+        if: steps.project.outputs.app == 'ecs'
+        env:
+          CLUSTER: ${{ steps.project.outputs.ecs-cluster }}
+          SERVICE: ${{ steps.project.outputs.ecs-service }}
+        run: |
+          set -euo pipefail
+          STATUS=$(aws ecs describe-services --cluster "${CLUSTER}" --services "${SERVICE}" \
+            --query 'services[0].status' --output text 2>/dev/null || echo "MISSING")
+          if [[ "${STATUS}" != "ACTIVE" ]]; then
+            echo "::error::Service ${SERVICE} is not ACTIVE in ${CLUSTER} (got ${STATUS}); refusing to create it."
+            exit 1
+          fi
+
+      # @see: https://github.com/marketplace/actions/amazon-ecs-deploy-express-service-action-for-github-actions
+      - name: Deploy to ECS Express
+        id: ecs
+        if: steps.project.outputs.app == 'ecs'
+        uses: aws-actions/amazon-ecs-deploy-express-service@v1
+        with:
+          cluster: ${{ steps.project.outputs.ecs-cluster }}
+          service-name: ${{ steps.project.outputs.ecs-service }}
+          image: ${{ steps.image.outputs.image }}
+          execution-role-arn: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/${{ steps.project.outputs.ecs-execution-role }}
+          infrastructure-role-arn: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/${{ steps.project.outputs.ecs-infrastructure-role }}
+
+      # The action above returns success when its 15-minute poll times out
+      # (it only warns) and, at v1.2.2, does not treat ROLLBACK_* as terminal.
+      # This re-queries the most recent deployment and fails the job unless it
+      # actually reached SUCCESSFUL.
+      - name: Verify the deployment outcome
+        if: steps.project.outputs.app == 'ecs'
+        env:
+          CLUSTER: ${{ steps.project.outputs.ecs-cluster }}
+          SERVICE_ARN: ${{ steps.ecs.outputs.service-arn }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${SERVICE_ARN}" ]]; then
+            echo "::error::The deploy step did not emit a service-arn output."
+            exit 1
+          fi
+          DEPLOY_ARN=$(aws ecs list-service-deployments \
+            --cluster "${CLUSTER}" --service "${SERVICE_ARN}" \
+            --query 'serviceDeployments[0].serviceDeploymentArn' --output text)
+          if [[ -z "${DEPLOY_ARN}" || "${DEPLOY_ARN}" == "None" ]]; then
+            echo "::error::Could not find a service deployment for ${SERVICE_ARN}."
+            exit 1
+          fi
+          STATUS=$(aws ecs describe-service-deployments \
+            --service-deployment-arns "${DEPLOY_ARN}" \
+            --query 'serviceDeployments[0].status' --output text)
+          echo "Deployment ${DEPLOY_ARN} final status: ${STATUS}"
+          if [[ "${STATUS}" != "SUCCESSFUL" ]]; then
+            echo "::error::Deployment did not succeed (status=${STATUS})."
+            exit 1
+          fi
+
+      # ---- app: prefect --------------------------------------------------
+      # The project's `deploy-override` recipe builds and pushes the image,
+      # then registers the flow deployments with Prefect Cloud.
+      - name: Deploy to Prefect
+        if: steps.project.outputs.app == 'prefect'
+        env:
+          AWS_ENV: ${{ inputs.stack }}
+          DOCKER_REGISTRY: ${{ steps.ecr.outputs.registry }}
+          PREFECT_API_KEY: ${{ secrets.PREFECT_API_KEY }}
+          PREFECT_API_URL: ${{ secrets.PREFECT_API_URL }}
+        run: |
+          just deploy "${PROJECT}" "${STACK}" latest
+          just deploy "${PROJECT}" "${STACK}" "${GITHUB_SHA}"
+
+      - name: Report failure to Slack
+        if: failure()
+        run: |
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          jq -n --arg msg "❌ Deploying ${GITHUB_SHA:0:7} *${PROJECT}* to ${STACK} failed (<${RUN_URL}|logs>)" \
+            '{text: $msg, mrkdwn: true}' >slack-payload.json
+
+      - uses: slackapi/slack-github-action@v4.0.0
+        if: failure()
+        with:
+          webhook: ${{ secrets.ENV_UPDATES_CHANNEL_SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload-file-path: slack-payload.json

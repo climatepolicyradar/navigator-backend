@@ -1,0 +1,59 @@
+name: Roll out
+
+# One project's path to production after a merge: its tests, then staging, then
+# production. Production only starts once staging has deployed, so a change that
+# breaks staging never reaches it. `merge-to-main.yml` calls this once per
+# changed project, so the projects roll out side by side and a failure in one
+# does not hold up the others.
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: Project directory, as in .github/projects.json
+        required: true
+        type: string
+      test:
+        description: Whether the project has tests to run first
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    if: inputs.test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v4
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --all-packages
+      - run: just test ${{ inputs.project }}
+
+  staging:
+    name: Staging
+    needs: test
+    # `skipped` is a pass: the project has no tests.
+    if: ${{ !cancelled() && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      project: ${{ inputs.project }}
+      stack: staging
+    secrets: inherit
+
+  production:
+    name: Production
+    needs: staging
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      project: ${{ inputs.project }}
+      stack: production
+    secrets: inherit

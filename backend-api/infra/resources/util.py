@@ -113,19 +113,20 @@ def validate_stack_and_branch() -> None:
     if deploy_from_main_branch_only and is_branch_dirty():
         raise RuntimeError("The current branch has uncommitted changes.\n\n")
 
-    if "production" in stack:
+    if stack in ["production"]:
         if not deploy_to_prod_stack_allowed:
             raise RuntimeError(
                 f"Deploying to the '{stack}' stack is not allowed.\n\n"
                 f"Set the environment variable 'DEPLOY_TO_PROD_STACK_ALLOWED' to 'True' in the pulumi command to allow "
                 f"it.\n\n "
             )
-        if branch != deployment_branch:
+        # A preview changes nothing, so pull requests can preview production.
+        if branch != deployment_branch and not pulumi.runtime.is_dry_run():
             raise RuntimeError(
                 f"The stack '{stack}' is only deployable from the '{deployment_branch}' branch.\n\n"
             )
 
-    elif "staging" in stack:
+    elif stack in ["staging"]:
         if deploy_from_main_branch_only and branch != deployment_branch:
             raise RuntimeError(
                 f"The stack '{stack}' is only deployable from the '{deployment_branch}'. Set the environment "

@@ -120,6 +120,7 @@ eu_west_1c_public_subnet_id = aws_env_stack.get_output("eu_west_1c_public_subnet
 # Task role: the IAM role the *running container* assumes.
 ecs_task_role = aws.iam.Role(
     f"{NAME_PREFIX}-ecs-task-role",
+    permissions_boundary=f"arn:aws:iam::{account_id}:policy/ci-boundary",
     name=f"{NAME_PREFIX}-ecs-task-role",
     assume_role_policy=aws.iam.get_policy_document(
         statements=[

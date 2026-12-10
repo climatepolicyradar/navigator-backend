@@ -20,20 +20,25 @@ test service:
 build service environment tag:
     just _prebuild {{service}} {{environment}}
 
+    # search for any override steps
     # @related: GITHUB_SHA_ENV_VAR
     # @related: ENV_ENV_VAR
-    docker buildx build \
-        --platform linux/amd64 \
-        --output type=docker \
-        --build-arg SERVICE={{service}} \
-        --build-arg ENV={{environment}} \
-        --build-arg GITHUB_SHA={{GITHUB_SHA}} \
-        --label org.opencontainers.image.source={{GITHUB_REMOTE_URL}} \
-        --label org.opencontainers.image.revision={{GITHUB_SHA}} \
-        --label org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
-        --tag {{service}}:{{tag}} \
-        --tag {{service}}:{{GITHUB_SHA}} \
-        --file {{service}}/Dockerfile .
+    if just -f {{service}}/justfile --summary 2>/dev/null | grep -qe 'build-override'; then \
+        just -f {{service}}/justfile build-override {{service}} {{tag}}; \
+    else \
+        docker buildx build \
+            --platform linux/amd64 \
+            --output type=docker \
+            --build-arg SERVICE={{service}} \
+            --build-arg ENV={{environment}} \
+            --build-arg GITHUB_SHA={{GITHUB_SHA}} \
+            --label org.opencontainers.image.source={{GITHUB_REMOTE_URL}} \
+            --label org.opencontainers.image.revision={{GITHUB_SHA}} \
+            --label org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+            --tag {{service}}:{{tag}} \
+            --tag {{service}}:{{GITHUB_SHA}} \
+            --file {{service}}/Dockerfile .; \
+    fi
 
 deploy service environment tag:
     # search for any override steps

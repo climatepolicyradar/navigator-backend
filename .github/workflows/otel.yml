@@ -3,8 +3,7 @@ name: Export OpenTelemetry Trace for CI
 on:
   workflow_run:
     workflows:
-      - Deploy microservices to staging and production
-      - Deploy backend-api to staging
+      - Merge to main
     types: [completed]
 
 permissions:

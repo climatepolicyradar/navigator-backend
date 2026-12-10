@@ -1,0 +1,43 @@
+# Hooks the root justfile calls for this service. backend-api is not a uv
+# workspace member and builds from its own directory, so the root recipes'
+# defaults do not fit it.
+
+GITHUB_SHA := `git rev-parse HEAD`
+GITHUB_REMOTE_URL := `git config --get remote.origin.url`
+VESPA_CLI_VERSION := "8.250.43"
+
+# The image is built from this directory, not the repository root, and does
+# not take the SERVICE and ENV build arguments the other services use.
+build-override service tag:
+    docker buildx build \
+        --platform linux/amd64 \
+        --output type=docker \
+        --label org.opencontainers.image.source={{GITHUB_REMOTE_URL}} \
+        --label org.opencontainers.image.revision={{GITHUB_SHA}} \
+        --label org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+        --tag {{service}}:{{tag}} \
+        --tag {{service}}:{{GITHUB_SHA}} \
+        .
+
+# The search tests need Vespa running with the schema and test data loaded,
+# which `make start` does with the Vespa CLI. The other tests run against the
+# same stack.
+test-override:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [[ -f .env ]] || cp .env.example .env
+    if ! command -v vespa >/dev/null; then
+        if [[ "$(uname -s)" != "Linux" ]]; then
+            echo "Install the Vespa CLI first, e.g. brew install vespa-cli" >&2
+            exit 1
+        fi
+        mkdir -p scripts/vespa-cli
+        curl -fsSL "https://github.com/vespa-engine/vespa/releases/download/v{{VESPA_CLI_VERSION}}/vespa-cli_{{VESPA_CLI_VERSION}}_linux_amd64.tar.gz" \
+            | tar -zxf - -C scripts/vespa-cli --strip-components=1
+        export PATH="${PWD}/scripts/vespa-cli/bin:${PATH}"
+    fi
+    trap 'docker compose logs' EXIT
+    make start
+    ./wait_for_port.sh localhost 8888 60
+    make test_non_search
+    make test_search
