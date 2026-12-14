@@ -33,8 +33,11 @@ if stack == "production":
     api_route53_zone = aws.route53.Zone(url, name=url)
     api_route53_zone_id = api_route53_zone.zone_id
 else:
-    aws_env_stack = pulumi.StackReference(f"climatepolicyradar/aws_env/{stack}")
-    api_route53_zone_id = aws_env_stack.get_output("root_zone_id")
+    # The environment zone, owned by cpr-aws-domains.
+    domains_stack = pulumi.StackReference(f"climatepolicyradar/domains/{stack}")
+    api_route53_zone_id = domains_stack.require_output(
+        f"{stack}_climatepolicyradar_org_zone_id"
+    )
     # create an alias record
 
 # explicit providers do not inherit the stack's aws:defaultTags, so the same
