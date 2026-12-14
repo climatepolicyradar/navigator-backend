@@ -75,7 +75,7 @@ class TelemetryConfig(BaseSettings):
         """
 
         otel_endpoint = (
-            "https://otel.prod.climatepolicyradar.org"
+            "https://otel.production.climatepolicyradar.org"
             if environment == "production"
             else "https://otel.staging.climatepolicyradar.org"
         )
