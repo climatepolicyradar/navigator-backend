@@ -32,7 +32,6 @@ on:
           - data-in-pipeline
           - ecs-infra
           - families-api
-          - geographies-api
       stack:
         description: Stack to deploy to
         required: true

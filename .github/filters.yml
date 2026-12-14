@@ -72,9 +72,3 @@ families-api:
   - *api-lib
   - *workspace
   - *shared
-
-geographies-api:
-  - geographies-api/**
-  - *api-lib
-  - *workspace
-  - *shared
