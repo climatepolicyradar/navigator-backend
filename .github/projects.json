@@ -8,14 +8,7 @@
     "project": "backend-api",
     "pulumi-project": "backend",
     "test": true,
-    "app": "ecs",
-    "ecs": {
-      "repository": "navigator-backend",
-      "cluster": "api-services-{stack}",
-      "service": "backend-api-{stack}",
-      "execution-role": "api-services-{stack}-task-execution-role",
-      "infrastructure-role": "api-services-{stack}-infrastructure-role"
-    }
+    "app": "none"
   },
   {
     "project": "concepts-api",

@@ -87,7 +87,6 @@ iam.RolePolicy(
                 effect="Allow",
                 actions=["ssm:GetParameter", "ssm:GetParameters"],
                 resources=[
-                    f"arn:aws:ssm:eu-west-1:{ACCOUNT_ID}:parameter/backend-api/*",
                     f"arn:aws:ssm:eu-west-1:{ACCOUNT_ID}:parameter/families-api/*",
                     f"arn:aws:ssm:eu-west-1:{ACCOUNT_ID}:parameter/data-in-pipeline/aurora/read-replica-db-*",
                 ],
