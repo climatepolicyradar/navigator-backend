@@ -62,17 +62,5 @@
       "execution-role": "api-services-{stack}-task-execution-role",
       "infrastructure-role": "api-services-{stack}-infrastructure-role"
     }
-  },
-  {
-    "project": "geographies-api",
-    "test": true,
-    "app": "ecs",
-    "ecs": {
-      "repository": "geographies-api",
-      "cluster": "api-services-{stack}",
-      "service": "geographies-api-{stack}",
-      "execution-role": "api-services-{stack}-task-execution-role",
-      "infrastructure-role": "api-services-{stack}-infrastructure-role"
-    }
   }
 ]
