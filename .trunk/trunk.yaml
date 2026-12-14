@@ -37,25 +37,6 @@ lint:
     - oxipng
 
   definitions:
-    # This was lifted directly from the pyright plugin
-    # @see https://github.com/trunk-io/plugins/blob/main/linters/pyright/plugin.yaml
-    # @related BACKEND_API_PYRIGHT_HACK
-    - name: pyright-backend-api
-      files: [python]
-      tools: [pyright]
-      known_good_version: 1.1.361
-      commands:
-        - name: lint
-          output: sarif
-          run: pyright --project .trunk/pyrightconfig.backend-api.json --outputjson
-          success_codes: [0, 1]
-          read_output_from: stdout
-          batch: true
-          cache_results: false
-          parser:
-            runtime: python
-            run: python3 .trunk/pyright_to_sarif.py
-
     - name: bandit
       direct_configs: [bandit.yaml]
       commands:
@@ -113,7 +94,6 @@ lint:
 
   enabled:
     - pyright@1.1.407
-    - pyright-backend-api
     - sqlfluff@3.5.0:
         commands: [lint, fix, format]
     - actionlint@1.7.8
