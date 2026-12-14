@@ -9,7 +9,6 @@ dependencies = []
 members = [
   "api",
   "data-in-models",
-  "concepts-api",
   "families-api",
   "data-in-pipeline",
   "data-in-api",
@@ -23,10 +22,4 @@ exclude = ["backend-api/**"]
 extraPaths = ["api/src"]
 
 [tool.pyright.executionEnvironments]
-root = [
-  "api/src",
-  "data-in-models",
-  "concepts-api",
-  "families-api",
-  "data-in-pipeline",
-]
+root = ["api/src", "data-in-models", "families-api", "data-in-pipeline"]
