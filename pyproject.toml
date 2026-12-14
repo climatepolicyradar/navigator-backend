@@ -11,7 +11,6 @@ members = [
   "data-in-models",
   "concepts-api",
   "families-api",
-  "geographies-api",
   "data-in-pipeline",
   "data-in-api",
 ]
@@ -29,6 +28,5 @@ root = [
   "data-in-models",
   "concepts-api",
   "families-api",
-  "geographies-api",
   "data-in-pipeline",
 ]
