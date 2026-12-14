@@ -2,9 +2,9 @@
 Telemetry configuration helpers for Navigator instrumentation.
 
 This module provides `TelemetryConfig`, the pydantic settings object
-that supplies `BaseTelemetry` subclasses with core data e.g., 
-service metadata, OTLP endpoints, and logging configuration. It bridges 
-manifest data and environment values into the shape expected by the 
+that supplies `BaseTelemetry` subclasses with core data e.g.,
+service metadata, OTLP endpoints, and logging configuration. It bridges
+manifest data and environment values into the shape expected by the
 OpenTelemetry SDK.
 """
 
@@ -70,7 +70,7 @@ class TelemetryConfig(BaseSettings):
         """
 
         otel_endpoint = (
-            "https://otel.prod.climatepolicyradar.org"
+            "https://otel.production.climatepolicyradar.org"
             if environment == "production"
             else "https://otel.staging.climatepolicyradar.org"
         )
