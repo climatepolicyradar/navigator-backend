@@ -28,9 +28,9 @@ these in their own configs.
   reads each service's ingress URL via `StackReference` and composes them into a
   path-routed distribution.
 - **The individual services** — each microservice (`concepts-api`,
-  `families-api`, `geographies-api`, `data-in-api`, `search`, `backend-api`) is
-  its own Pulumi project. They reference this stack to obtain the cluster ARN
-  and other shared resources.
+  `families-api`, `geographies-api`, `data-in-api`, `search`) is its own Pulumi
+  project. They reference this stack to obtain the cluster ARN and other shared
+  resources.
 - **Service-specific IAM** — application-level AWS access (S3 buckets, SSM
   parameters, etc.) is defined per-service. This project only owns the roles ECS
   itself needs.
@@ -141,6 +141,5 @@ addendum.
 - [`../api`](../api) — CloudFront distribution and Route53 records for the API
 - [`../admin_backend`](../admin_backend) — Admin backend (separate cluster)
 - [`../concepts-api`](../concepts-api), [`../families-api`](../families-api),
-  [`../geographies-api`](../geographies-api),
-  [`../data-in-api`](../data-in-api), [`../backend-api`](../backend-api) — API
-  microservices that reference this stack
+  [`../geographies-api`](../geographies-api), [`../data-in-api`](../data-in-api)
+  — API microservices that reference this stack
