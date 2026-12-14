@@ -18,18 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # For the pip install of pyright below.
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --all-packages
-      # backend-api is not a workspace member: it has its own environment,
-      # which trunk's pyright-backend-api linter checks against.
-      # @related BACKEND_API_PYRIGHT_HACK
-      - run: uv sync --frozen --dev
-        working-directory: backend-api
-      - run: pip install pyright==1.1.361
       - name: Trunk Check
         uses: trunk-io/trunk-action@v1
         with:

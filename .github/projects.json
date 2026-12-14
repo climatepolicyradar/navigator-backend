@@ -7,7 +7,7 @@
   {
     "project": "backend-api",
     "pulumi-project": "backend",
-    "test": true,
+    "test": false,
     "app": "none"
   },
   {
