@@ -42,13 +42,6 @@ backend-api:
   - backend-api/**
   - *shared
 
-data-in-api:
-  - data-in-api/**
-  - *api-lib
-  - *data-in-models
-  - *workspace
-  - *shared
-
 data-in-pipeline:
   - data-in-pipeline/**
   - *api-lib
