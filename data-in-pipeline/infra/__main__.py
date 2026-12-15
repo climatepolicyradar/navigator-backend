@@ -194,7 +194,7 @@ aurora_cluster = aws.rds.Cluster(
     cluster_name,
     cluster_identifier=cluster_name,
     engine="aurora-postgresql",
-    engine_version="17.7",
+    engine_version="17.9",
     database_name=db_name,
     manage_master_user_password=True,
     master_username=config.require("aurora_master_username"),
@@ -208,6 +208,10 @@ aurora_cluster = aws.rds.Cluster(
     preferred_maintenance_window="sun:04:00-sun:05:00",
     # FIXME: https://github.com/climatepolicyradar/navigator-backend/issues/964
     deletion_protection=False,
+    # Kept as an archive when the cluster is removed. It must be applied before
+    # the cluster is deleted: Pulumi deletes using the settings in its state.
+    skip_final_snapshot=False,
+    final_snapshot_identifier=f"{cluster_name}-final",
     serverlessv2_scaling_configuration=aws.rds.ClusterServerlessv2ScalingConfigurationArgs(
         min_capacity=min_acus,
         max_capacity=max_acus,
