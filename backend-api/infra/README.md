@@ -1,4 +1,4 @@
-# Backend API server & bastion connecting to static infra
+# Backend API infra
 
 ---
 

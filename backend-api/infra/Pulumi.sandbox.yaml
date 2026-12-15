@@ -18,15 +18,7 @@ config:
   backend:ecs_backend_cpu: "1024"
   backend:ecs_backend_memory: "2048"
   backend:enable_api_docs: "true"
-  backend:pipeline_s3_bucket:
-    secure: AAABAN23pGKCRWQVA8bsJAlMZQrxZ/2iNaDvDTnjXqsK4kv5KLG5AK1XRRi9xyd7ECEtCMc7DEwkUa0VsYQq
-  backend:rds_address:
-    secure: AAABAFesbv79s0/+do4wGUdLA74h6VWzuRqcBcDv1qalc/OyWOdk0kFg3S9ARFLBljo6v7xtE+YHokhy+UB2PQ/3uU8iFd6g7w+ju+5LlByLDk3A+UZ8Jos94bC6hN68/mk=
   backend:rds_database: navigator
-  backend:rds_password:
-    secure: AAABAEDbiCuhYGjQV4WUn0BJwRNz7PACcTFInxnwVM2mq2NbGCW8doK+TtZ8u1PS0/SXijFN6A7VwPNV
-  backend:rds_username:
-    secure: AAABADf8riZQy0t2rmQl9OUg3iBpxRHlrtNzNkLUVxtCtRfbBgx77DhyESUSoHc=
   backend:slack_webhook_url:
     secure: AAABAHxkABnIU+5+rIAd8gvH69xaRuPRxHftxtM/XV0pMdws4a+phunNu0RfAnDgcKt8GIhL+pb0Lzb0GaPeS6adhBvyqzdP0UrLZHA5sLJL7iZBgpxyg7YjPHcKIyklnqMpg+R20z3ie7MT3InYTlM=
   backend:superuser_email:
@@ -46,16 +38,12 @@ config:
     secure: AAABAInYcp63dv2zdspmMWAUfn+Iwk5sdTg3O1S39j0aCGLjHmlN8JmLLJbH6MAbBZ/TmZlWUJo=
   backend:vpc_private_subnet_3_id:
     secure: AAABAEISpqUH3Y7C5ofh2qiVNn5RWi1BXepeF6ydZBPcNNtrGcscNUrHix/rEGN40KIjKJ7baig=
-  backend:vpc_public_subnet_1_id:
-    secure: AAABAEo5UOjU5WSzwN2UuI4Qw0223Rqs8eZBaMkVOfiipL1zXu4SXxQaKJpSnlsND0ETgi5+wsI=
   backend:vpc_public_subnet_2_id:
     secure: AAABAHnEHYd9eBG7R1eXL4cbiAFYZM6ieShKX/KeRO7gSTYHe+sFYzlzL4AMpKbhQj2bBj65joA=
   backend:vpc_public_subnet_3_id:
     secure: AAABANHdf51ktG1CZ3NAMNVjCyNRQa7273W6D1zwgGTgppPIogcMcNiYNnnV13ZyQhkQ2B13bzQ=
   backend:vpc_security_group_backend:
     secure: AAABAEDNe9gccjtdYcJHBZ/tr9ZGCSZOVLYrvnfgBwnoA7LXI20xu+Uo9gcIwQmh6eNUIw==
-  backend:vpc_security_group_bastion:
-    secure: AAABAK+R/Ogsu/tn4s0RX0H0DeFKEHq2MWAVA1awWuOcx5Dwfpvq23TaWUctJNOBJVfGNw==
   backend:vpc_security_group_opensearch:
     secure: AAABAE5AgGzE6Hl8vM5FN50sHZw+iWeII/Yze+KadOMq8BioKOq2m1BStzz4wu+QkPwUWw==
   backend:vpc_security_group_rds:

@@ -1,7 +1,6 @@
 """An AWS Python Pulumi program"""
 
 import pulumi  # type: ignore
-from bastion.main import create_bastion
 from resources.ecr_repository import ECRRepository, ECRRepositoryConfig
 from resources.util import validate_aws_account, validate_stack_and_branch
 
@@ -33,17 +32,3 @@ image_identifier = ecr_repo.repository.repository_url.apply(
     lambda url: f"{url}:{docker_tag}"
 )
 image_identifier.apply(lambda id: pulumi.info(f"Final image identifier: {id}"))
-
-
-########################################################################
-# Create bastion
-########################################################################
-
-bastion = create_bastion()
-
-
-########################################################################
-# Export bastion security group ID for other stacks
-########################################################################
-
-pulumi.export("bastion_security_group_id", CONFIG.require("vpc_security_group_bastion"))

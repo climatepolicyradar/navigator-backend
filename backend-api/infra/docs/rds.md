@@ -11,34 +11,10 @@ of the supported environments in AWS:
 
 - staging
 - production
-- labs
-- sandbox
 
-> **_NOTE:_** 📖 The instructions below use the staging environment as an
-> example - please adapt to the relevant one.
-
-Connect to the bastion for the environment you want by following this nav stack
-connect flow or the example below:
-[](https://github.com/climatepolicyradar/navigator-scripts/blob/main/docs/nav-stack-connect.md)
-
-```bash
-cd ~/work/navigator-backend/backend-api/infra # see 1
-pulumi stack select staging # see 2
-AWS_PROFILE=staging ../../navigator-scripts/nav-stack-connect.sh # see 3
-# Tunnel using socat on the bastion
-source /home/peter/.aws/staging_vars.sh # see 5
-```
-
-1. Start a new terminal, go to where you have cloned your `navigator-backend`
-   github repo and cd into the `backend`folder
-2. Change to select the pulumi `staging` stack
-3. Run `nav-stack-connect.sh` (stored in the `navigator-scripts` github repo)
-   - Ensure `AWS_PROFILE` is set to the relevant AWS env in your configuration.
-4. Follow the instructions to complete the RDS tunnel to your local machine
-   (i.e. run the `socat` command on the bastion)
-5. Source the environment variables for staging using the command given to you
-   in your terminal (which should look something like this
-   `source /home/peter/.aws/staging_vars.sh` )
+Tunnel to it through the bastion in the internal-tools repo, following the
+connect steps in its
+[README](https://github.com/climatepolicyradar/internal-tools/tree/main/tools/bastion).
 
 ## Dumping
 
