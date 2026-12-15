@@ -11,18 +11,6 @@
     "app": "none"
   },
   {
-    "project": "concepts-api",
-    "test": true,
-    "app": "ecs",
-    "ecs": {
-      "repository": "concepts-api",
-      "cluster": "api-services-{stack}",
-      "service": "concepts-api-{stack}",
-      "execution-role": "api-services-{stack}-task-execution-role",
-      "infrastructure-role": "api-services-{stack}-infrastructure-role"
-    }
-  },
-  {
     "project": "data-in-api",
     "test": true,
     "app": "ecs",

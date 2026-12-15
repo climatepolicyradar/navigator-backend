@@ -11,7 +11,6 @@ def generate_secret_key(project: str, aws_service: str, name: str):
 
 stack = pulumi.get_stack()
 families_api_stack = pulumi.StackReference(f"climatepolicyradar/families-api/{stack}")
-concepts_api_stack = pulumi.StackReference(f"climatepolicyradar/concepts-api/{stack}")
 data_in_api_stack = pulumi.StackReference(f"climatepolicyradar/data-in-api/{stack}")
 
 # search has a production stack only
@@ -184,16 +183,6 @@ api_cloudfront_distribution = aws.cloudfront.Distribution(
             ),
         ),
         aws.cloudfront.DistributionOriginArgs(
-            domain_name=concepts_api_stack.get_output("ecs_express_service_url"),
-            origin_id="concepts-api-ecs-express",
-            custom_origin_config=aws.cloudfront.DistributionOriginCustomOriginConfigArgs(
-                http_port=80,
-                https_port=443,
-                origin_protocol_policy="https-only",
-                origin_ssl_protocols=["TLSv1.2"],
-            ),
-        ),
-        aws.cloudfront.DistributionOriginArgs(
             domain_name=data_in_api_stack.get_output("ecs_express_service_url"),
             origin_id="data-in-api-ecs-express",
             custom_origin_config=aws.cloudfront.DistributionOriginCustomOriginConfigArgs(
@@ -239,31 +228,14 @@ api_cloudfront_distribution = aws.cloudfront.Distribution(
             "GET",
             "OPTIONS",
         ],
-        "target_origin_id": "concepts-api-ecs-express",
+        # Only unmatched paths land here, which in practice are scanners.
+        "target_origin_id": "families-api-ecs-express",
         "viewer_protocol_policy": "redirect-to-https",
         "cache_policy_id": api_cache_policy.id,
         "compress": True,
     },
     ordered_cache_behaviors=(
         [
-            aws.cloudfront.DistributionOrderedCacheBehaviorArgs(
-                path_pattern="/concepts/*",
-                allowed_methods=[
-                    "HEAD",
-                    "GET",
-                    "OPTIONS",
-                ],
-                cached_methods=[
-                    "HEAD",
-                    "GET",
-                    "OPTIONS",
-                ],
-                target_origin_id="concepts-api-ecs-express",
-                viewer_protocol_policy="redirect-to-https",
-                cache_policy_id=api_cache_policy.id,
-                origin_request_policy_id=api_cors_policy.id,
-                compress=True,
-            ),
             aws.cloudfront.DistributionOrderedCacheBehaviorArgs(
                 path_pattern="/families/*",
                 allowed_methods=[

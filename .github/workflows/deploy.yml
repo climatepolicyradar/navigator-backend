@@ -27,7 +27,6 @@ on:
         options:
           - api
           - backend-api
-          - concepts-api
           - data-in-api
           - data-in-pipeline
           - ecs-infra
