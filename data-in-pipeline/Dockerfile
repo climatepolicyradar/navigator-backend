@@ -16,7 +16,6 @@ ENV UV_PROJECT_ENVIRONMENT="/usr/local/"
 # Copy your source code
 COPY --chown=prefect_user:prefect_user ./data-in-pipeline /app/data-in-pipeline/
 COPY --chown=prefect_user:prefect_user ./api /app/api/
-COPY --chown=prefect_user:prefect_user ./data-in-models /app/data-in-models/
 WORKDIR /app
 
 # Copy dependency files

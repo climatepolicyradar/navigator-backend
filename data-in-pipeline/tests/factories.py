@@ -4,9 +4,7 @@ Use ModelFactory.build(...) with overrides for specific test data; factories
 fill the rest with sensible defaults.
 """
 
-from data_in_models.models import Document, DocumentWithoutRelationships
-from polyfactory.factories.pydantic_factory import ModelFactory
-
+from app.data_in_models.models import Document, DocumentWithoutRelationships
 from app.extract.connectors import (
     NavigatorCollection,
     NavigatorCorpus,
@@ -18,6 +16,7 @@ from app.extract.connectors import (
     PageFetchFailure,
 )
 from app.models import ExtractedMetadata
+from polyfactory.factories.pydantic_factory import ModelFactory
 
 
 class NavigatorEventFactory(ModelFactory[NavigatorEvent]):

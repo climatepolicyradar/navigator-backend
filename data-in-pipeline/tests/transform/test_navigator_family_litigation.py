@@ -1,7 +1,7 @@
 import datetime
 
 import pytest
-from data_in_models.models import (
+from app.data_in_models.models import (
     Document,
     DocumentRelationship,
     DocumentWithoutRelationships,
@@ -9,7 +9,6 @@ from data_in_models.models import (
     LabelRelationship,
     LabelWithoutDocumentRelationships,
 )
-
 from app.extract.connectors import (
     NavigatorFamily,
 )
