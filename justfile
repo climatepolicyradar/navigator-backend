@@ -64,8 +64,7 @@ aws-ecr-login:
     aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin $(aws sts get-caller-identity --query 'Account' --output text).dkr.ecr.eu-west-1.amazonaws.com
 
 # The Pulumi project name is read from Pulumi.yaml rather than assumed to match
-# the directory: backend-api/infra holds the project `backend`, whose live stacks
-# are climatepolicyradar/backend/*. Renaming the project would orphan them.
+# the directory.
 _project service:
     @sed -n 's/^name: *//p' {{service}}/infra/Pulumi.yaml | head -1
 

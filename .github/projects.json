@@ -5,12 +5,6 @@
     "app": "none"
   },
   {
-    "project": "backend-api",
-    "pulumi-project": "backend",
-    "test": false,
-    "app": "none"
-  },
-  {
     "project": "data-in-pipeline",
     "test": true,
     "app": "prefect"
