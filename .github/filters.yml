@@ -33,12 +33,6 @@ api:
   - *workspace
   - *shared
 
-# Only the infrastructure is left. Not a workspace member: Pulumi builds its
-# environment from backend-api/infra/pyproject.toml.
-backend-api:
-  - backend-api/**
-  - *shared
-
 data-in-pipeline:
   - data-in-pipeline/**
   - *api-lib

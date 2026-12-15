@@ -26,7 +26,6 @@ on:
         type: choice
         options:
           - api
-          - backend-api
           - data-in-pipeline
           - ecs-infra
           - families-api
@@ -69,8 +68,8 @@ jobs:
           entry="$(jq -e -c --arg p "${PROJECT}" \
             '.[] | select(.project == $p)' .github/projects.json)"
           {
-            # The CI role is per Pulumi project, which is not always the
-            # directory name: backend-api/infra holds the project `backend`.
+            # The CI role is per Pulumi project, which may differ from the
+            # directory name.
             echo "pulumi-project=$(jq -r '.["pulumi-project"] // .project' <<<"${entry}")"
             echo "app=$(jq -r '.app' <<<"${entry}")"
             # A project whose infrastructure lives in another project's stack
