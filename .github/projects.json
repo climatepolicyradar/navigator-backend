@@ -11,18 +11,6 @@
     "app": "none"
   },
   {
-    "project": "data-in-api",
-    "test": true,
-    "app": "ecs",
-    "ecs": {
-      "repository": "data-in-api",
-      "cluster": "api-services-{stack}",
-      "service": "data-in-api-{stack}",
-      "execution-role": "api-services-{stack}-task-execution-role",
-      "infrastructure-role": "api-services-{stack}-infrastructure-role"
-    }
-  },
-  {
     "project": "data-in-pipeline",
     "test": true,
     "app": "prefect"
