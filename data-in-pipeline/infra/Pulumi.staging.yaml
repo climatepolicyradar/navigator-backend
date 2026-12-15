@@ -1,20 +1,5 @@
 config:
   aws:region: eu-west-1
-  data-in-pipeline:validation_account_id:
-    secure: AAABAPkKFGCaVPTx2TiLyJsW2237VGrflttKoFQyQmHwUbcBs+SQnUj3kdc=
-  data-in-pipeline:load_db_user:
-    secure: AAABAO4jllw7EzVR0b95At8ppOVTInArQTeXg40gMcnBLCfBc02k1hXRar3Yqth7pU8XCJ0=
-  data-in-pipeline:db_name:
-    secure: AAABAHEBQ56bRm4KdrikiwUbZUkkU5w83C+QAelswW8M9qsXa8r+4ZlOopnQ8VeaM/ZRd5o=
-  data-in-pipeline:aurora_master_username:
-    secure: AAABACQex+ad8JyaHf4RhQwwW0gyldnaMYe1Nur/7VUJuIixcguI1Of5mgIkNFMT
-  data-in-pipeline:aurora_master_password:
-    secure: AAABAJqCx88PoAha5zj46WHq4zx0zefZ7GzXDh7NJ4jdSDmznClcKiejKOp68pkX87s6z4LvGJkAnxIf
-  data-in-pipeline:aurora_min_acus: "0"
-  data-in-pipeline:aurora_max_acus: "8"
-  data-in-pipeline:aurora_num_instances: "2"
-  # Retention is included in Aurora pricing for up to 7 days. Longer retention would add charges.
-  data-in-pipeline:aurora_retention_period_days: "7"
   data-in-pipeline:cdn-url: https://cdn.dev.climatepolicyradar.org
   data-in-pipeline:auto_scaling_configuration_arn:
     secure: AAABALgb+OiEYPRpgqxkk2OBxC/4G+/zkA3++sZsoT/B0fwMAChXI/GYKKOXVHVACGNw27wRm4wYLVQGVryqupEU/BiL8eWwLWgOm2XuEi90CbmDh6xs5ypprLM5KzgnCGBCszOhIFbAK0QtKRJjQxGaMQekbtEMjVGkix2aqKGkHxRiZ8RmkLl1NddPS/M5e3u/pOdvSHoe
@@ -23,10 +8,6 @@ config:
   data-in-pipeline:api_base_url: https://api.staging.climatepolicyradar.org
   data-in-pipeline:disable_otel_logging: "false"
   data-in-pipeline:otel_python_log_level: INFO
-  data-in-pipeline:api_load_writer_db_user:
-    secure: AAABAOcP/EtN52XZzaZdoiyyKA0XHimxka5qAf/RRe4gefwn8w0qOxv75FCPEqo=
-  data-in-pipeline:api_data_reader_db_user:
-    secure: AAABAEi5zKN+P8hNAmURtf3hnucOp10QnzZ7Xz343BAIpkCHKD43w2kaYrqIojw=
   aws:defaultTags:
     tags:
       Team: enrichment
