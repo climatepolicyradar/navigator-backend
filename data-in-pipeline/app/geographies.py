@@ -1,10 +1,5 @@
 """
-This is a copy/paste from the geographies API but simplified.
-@see: ../../geographies-api/app/model.py
-
-The reason we have not shared code as the geographies-api inherits a lot
-of tech debt from having to support some legacy requirements from the frontend
-which we will sunset soon.
+A simplified copy of the model from the now-deleted geographies-api.
 """
 
 import csv
