@@ -76,8 +76,7 @@ task_execution_role = iam.Role(
 
 # The secrets each service injects into its task definition. They are
 # read with this shared role, so the grant lives with it rather than in
-# each service's project. The data-in-pipeline paths are the Aurora
-# read-replica parameters data-in-api reads.
+# each service's project.
 iam.RolePolicy(
     f"{NAME_PREFIX}-execution-role-ssm-policy",
     role=task_execution_role.id,
@@ -88,7 +87,6 @@ iam.RolePolicy(
                 actions=["ssm:GetParameter", "ssm:GetParameters"],
                 resources=[
                     f"arn:aws:ssm:eu-west-1:{ACCOUNT_ID}:parameter/families-api/*",
-                    f"arn:aws:ssm:eu-west-1:{ACCOUNT_ID}:parameter/data-in-pipeline/aurora/read-replica-db-*",
                 ],
             )
         ]
