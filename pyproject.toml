@@ -6,13 +6,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = []
 
 [tool.uv.workspace]
-members = [
-  "api",
-  "data-in-models",
-  "families-api",
-  "data-in-pipeline",
-  "data-in-api",
-]
+members = ["api", "data-in-models", "families-api", "data-in-pipeline"]
 
 [tool.pyright]
 venvPath = "."
