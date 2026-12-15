@@ -42,12 +42,6 @@ backend-api:
   - backend-api/**
   - *shared
 
-concepts-api:
-  - concepts-api/**
-  - *api-lib
-  - *workspace
-  - *shared
-
 data-in-api:
   - data-in-api/**
   - *api-lib
