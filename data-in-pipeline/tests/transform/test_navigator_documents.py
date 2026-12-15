@@ -1,11 +1,10 @@
 from datetime import datetime
 
-from data_in_models.models import (
+from app.data_in_models.models import (
     Document,
     Label,
     LabelRelationship,
 )
-
 from app.transform.navigator_family import _transform_navigator_documents
 from tests.factories import (
     NavigatorCorpusFactory,

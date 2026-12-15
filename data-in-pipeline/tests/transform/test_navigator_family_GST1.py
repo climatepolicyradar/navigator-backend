@@ -1,5 +1,5 @@
 import pytest
-from data_in_models.models import (
+from app.data_in_models.models import (
     Document,
     DocumentRelationship,
     DocumentWithoutRelationships,
@@ -7,7 +7,6 @@ from data_in_models.models import (
     Label,
     LabelRelationship,
 )
-
 from app.models import Identified
 from app.transform.navigator_family import (
     _part_of_gst1,

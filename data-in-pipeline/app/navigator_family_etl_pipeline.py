@@ -5,12 +5,8 @@ import json
 from datetime import datetime
 from typing import Literal
 
-from data_in_models.models import Document
-from prefect import flow, task
-from prefect.runtime import flow_run, task_run
-from returns.result import Failure, Success
-
 from app.bootstrap_telemetry import get_logger, pipeline_metrics
+from app.data_in_models.models import Document
 from app.extract.connector_config import NavigatorConnectorConfig
 from app.extract.connectors import (
     FamilyFetchResult,
@@ -26,6 +22,9 @@ from app.pipeline_metrics import ErrorType, Operation, PipelineType, Status
 from app.transform.models import TransformWarning
 from app.transform.navigator_family import transform_navigator_family
 from app.util import SlackNotify, get_s3_client
+from prefect import flow, task
+from prefect.runtime import flow_run, task_run
+from returns.result import Failure, Success
 
 
 def generate_s3_cache_key(step: Literal["extract", "identify", "transform"]) -> str:

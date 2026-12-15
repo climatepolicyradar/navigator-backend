@@ -1,7 +1,8 @@
 from datetime import datetime
 from typing import Literal
 
-from data_in_models.models import (
+from app.bootstrap_telemetry import get_logger, log_context
+from app.data_in_models.models import (
     Document,
     DocumentRelationship,
     DocumentWithoutRelationships,
@@ -10,10 +11,6 @@ from data_in_models.models import (
     LabelRelationship,
     LabelWithoutDocumentRelationships,
 )
-from pydantic import BaseModel, ConfigDict
-from returns.result import Failure, Result, Success
-
-from app.bootstrap_telemetry import get_logger, log_context
 from app.extract.connectors import (
     CorpusId,
     LitigationDocumentStatus,
@@ -38,6 +35,8 @@ from app.transform.models import (
     UnknownGeography,
     UnknownParentLabel,
 )
+from pydantic import BaseModel, ConfigDict
+from returns.result import Failure, Result, Success
 
 # ---------------------------------------------------------------------------
 # Constants

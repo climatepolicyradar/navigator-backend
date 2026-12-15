@@ -1,4 +1,4 @@
-from data_in_models.models import (
+from app.data_in_models.models import (
     Document,
     DocumentRelationship,
     DocumentWithoutRelationships,
@@ -32,6 +32,7 @@ unfccc_document = Document(
     items=[
         Item(
             url="https://unfccc.int/resource/docs/convkp/conveng.pdf",
+            type="source",
         ),
     ],
 )
@@ -67,6 +68,7 @@ unfccc_kyoto_protocol_document = Document(
     items=[
         Item(
             url="https://unfccc.int/resource/docs/convkp/kpeng.pdf",
+            type="source",
         ),
     ],
 )
@@ -102,6 +104,7 @@ unfccc_copenhagen_accord_document = Document(
     items=[
         Item(
             url="https://unfccc.int/resource/docs/2009/cop15/eng/11a01.pdf",
+            type="source",
         ),
     ],
 )
@@ -143,6 +146,7 @@ unfccc_kyoto_protocol_doha_amendment_document = Document(
     items=[
         Item(
             url="https://unfccc.int/files/kyoto_protocol/application/pdf/kp_doha_amendment_english.pdf",
+            type="source",
         ),
     ],
 )
@@ -178,6 +182,7 @@ unfccc_paris_agreement_document = Document(
     items=[
         Item(
             url="https://unfccc.int/sites/default/files/resource/parisagreement_publication.pdf",
+            type="source",
         ),
     ],
 )
