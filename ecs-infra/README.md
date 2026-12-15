@@ -27,9 +27,9 @@ these in their own configs.
 - **The CloudFront distribution** — lives in [`../api`](../api). That project
   reads each service's ingress URL via `StackReference` and composes them into a
   path-routed distribution.
-- **The individual services** — each microservice (`concepts-api`,
-  `families-api`, `data-in-api`, `search`) is its own Pulumi project. They
-  reference this stack to obtain the cluster ARN and other shared resources.
+- **The individual services** — each microservice (`families-api`,
+  `data-in-api`, `search`) is its own Pulumi project. They reference this stack
+  to obtain the cluster ARN and other shared resources.
 - **Service-specific IAM** — application-level AWS access (S3 buckets, SSM
   parameters, etc.) is defined per-service. This project only owns the roles ECS
   itself needs.
@@ -52,10 +52,10 @@ these in their own configs.
                             ▼
          ┌─────────────────────────────────────────┐
          │   Shared ECS cluster (this project)     │
-         │   ┌────────┐  ┌────────┐  ┌──────────┐  │
-         │   │concepts│  │families│  │geographies│ │
-         │   │  task  │  │  task  │  │   task   │  │
-         │   └────────┘  └────────┘  └──────────┘  │
+         │   ┌────────┐  ┌────────┐                │
+         │   │families│  │data-in │                │
+         │   │  task  │  │  task  │                │
+         │   └────────┘  └────────┘                │
          └─────────────────────────────────────────┘
 ```
 
@@ -74,7 +74,7 @@ stack = pulumi.get_stack()
 shared = pulumi.StackReference(f"climatepolicyradar/ecs-infra/{stack}")
 
 ecs_express_service = ExpressGatewayService(
-    f"concepts-api-{stack}-ecs-express-service",
+    f"families-api-{stack}-ecs-express-service",
     cluster=shared.get_output("cluster_arn"),
     execution_role_arn=shared.get_output("task_execution_role_arn"),
     infrastructure_role_arn=shared.get_output("infrastructure_role_arn"),
@@ -139,6 +139,5 @@ addendum.
 
 - [`../api`](../api) — CloudFront distribution and Route53 records for the API
 - [`../admin_backend`](../admin_backend) — Admin backend (separate cluster)
-- [`../concepts-api`](../concepts-api), [`../families-api`](../families-api),
-  [`../data-in-api`](../data-in-api) — API microservices that reference this
-  stack
+- [`../families-api`](../families-api), [`../data-in-api`](../data-in-api) — API
+  microservices that reference this stack

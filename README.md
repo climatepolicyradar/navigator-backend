@@ -21,7 +21,7 @@ e.g.
 
 ```bash
 # just dev {{service}}
-just dev concepts-api
+just dev families-api
 ```
 
 ## Testing
@@ -30,7 +30,7 @@ e.g.
 
 ```bash
 # just test {{service}}
-just test concepts-api
+just test families-api
 ```
 
 ## Deployment
@@ -39,7 +39,7 @@ e.g.
 
 ```bash
 # just deploy {{service}} {{environment}} {{tag}}
-just deploy concepts-api production latest
+just deploy families-api production latest
 ```
 
 ## uv workspaces
